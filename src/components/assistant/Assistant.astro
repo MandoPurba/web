@@ -103,7 +103,18 @@ const orbFill =
             <span>{copy.status} · {ai ? copy.noteAi : copy.note}</span>
           </p>
         </div>
-        <kbd class="liquid-drop relative hidden rounded-md px-1.5 py-0.5 font-mono text-[0.6875rem] text-(--assistant-ink-muted) md:inline">Esc</kbd>
+        <!-- Looks like a key, so it works like one: a click closes, same as pressing Esc. A mouse
+             convenience only (out of the tab order and hidden from screen readers): the × button
+             and the Escape key already cover keyboards and assistive tech. -->
+        <button
+          type="button"
+          data-console-esc
+          tabindex="-1"
+          aria-hidden="true"
+          class="liquid-drop relative hidden rounded-md px-1.5 py-0.5 font-mono text-[0.6875rem] text-(--assistant-ink-muted) transition-colors hover:text-(--assistant-ink) md:inline-flex"
+        >
+          Esc
+        </button>
         <button
           type="button"
           data-console-close
@@ -517,9 +528,16 @@ const orbFill =
 
     openButton.addEventListener('click', open);
     panel.querySelector('[data-console-close]')?.addEventListener('click', () => close());
-    addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && isOpen()) close();
-    });
+    panel.querySelector('[data-console-esc]')?.addEventListener('click', () => close());
+    // Capture phase, so a handler further down the page can't swallow it first; `Esc` is the key's
+    // name in older browsers, and `code` still matches when a layout or IME renames the key.
+    addEventListener(
+      'keydown',
+      (e) => {
+        if ((e.key === 'Escape' || e.key === 'Esc' || e.code === 'Escape') && isOpen()) close();
+      },
+      { capture: true },
+    );
     panel.addEventListener('click', (e) => {
       const target = e.target as Element;
       const chip = target.closest<HTMLButtonElement>('[data-console-ask]');
