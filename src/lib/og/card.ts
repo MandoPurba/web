@@ -23,7 +23,7 @@ const require = createRequire(join(process.cwd(), 'package.json'));
 // satori reads ttf/otf/woff; the @fontsource `.woff` files are the same faces the site serves.
 const font = (specifier: string) => readFileSync(require.resolve(specifier));
 
-const fonts: SatoriOptions['fonts'] = [
+export const fonts: SatoriOptions['fonts'] = [
   {
     name: 'Space Grotesk',
     data: font('@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff'),
@@ -36,12 +36,29 @@ const fonts: SatoriOptions['fonts'] = [
     weight: 700,
     style: 'normal',
   },
+  // Handwritten accents (the hero sticker), as on the site.
+  {
+    name: 'Caveat',
+    data: font('@fontsource/caveat/files/caveat-latin-700-normal.woff'),
+    weight: 700,
+    style: 'normal',
+  },
 ];
 
-type Style = Record<string, unknown>;
+export type Style = Record<string, unknown>;
 type Node = { type: string; props: { style?: Style; children?: unknown } };
 
-const el = (type: string, style: Style, children?: unknown): Node => ({ type, props: { style, children } });
+export const el = (type: string, style: Style, children?: unknown): Node => ({ type, props: { style, children } });
+
+/** Lays out a satori tree at OG size and rasterises it. */
+export async function toPng(tree: unknown): Promise<Uint8Array<ArrayBuffer>> {
+  const svg = await satori(tree as never, { ...OG_SIZE, fonts });
+  const png = new Resvg(svg, { fitTo: { mode: 'width', value: OG_SIZE.width } }).render().asPng();
+  // Copied into a plain Uint8Array, not a Node Buffer, so it is a valid `Response` body.
+  const bytes = new Uint8Array(png.byteLength);
+  bytes.set(png);
+  return bytes;
+}
 // `width: 100%` keeps a long chip from stretching the whole card past its fixed width.
 const row = (style: Style, children: unknown[]) =>
   el('div', { display: 'flex', alignItems: 'center', width: '100%', ...style }, children);
@@ -84,8 +101,8 @@ export interface OgCard {
   tags?: string[];
 }
 
-export async function renderOgImage({ kicker, title, metric, tags = [] }: OgCard): Promise<Uint8Array<ArrayBuffer>> {
-  const svg = await satori(
+export function renderOgImage({ kicker, title, metric, tags = [] }: OgCard): Promise<Uint8Array<ArrayBuffer>> {
+  return toPng(
     el(
       'div',
       {
@@ -137,13 +154,6 @@ export async function renderOgImage({ kicker, title, metric, tags = [] }: OgCard
           ],
         ),
       ],
-    ) as never,
-    { ...OG_SIZE, fonts },
+    ),
   );
-
-  const png = new Resvg(svg, { fitTo: { mode: 'width', value: OG_SIZE.width } }).render().asPng();
-  // Copied into a plain Uint8Array, not a Node Buffer, so it is a valid `Response` body.
-  const bytes = new Uint8Array(png.byteLength);
-  bytes.set(png);
-  return bytes;
 }

@@ -3,7 +3,7 @@ import { site } from '@/config/site';
 export const hero = {
   /** Headline lines; `mark` is drawn as a highlighted block. */
   lines: [
-    { text: 'I make backend' },
+    { text: 'I make' },
     { text: 'systems', mark: { text: 'boring', tone: 'primary' } },
     { text: '— in a', mark: { text: 'good way.', tone: 'secondary' } },
   ],
@@ -28,5 +28,11 @@ export const hero = {
     { label: 'I live', value: `${site.location.locality}, ${site.location.countryName}` },
     { label: 'Day job', value: 'Backend dev since Nov 2022', aside: `@ ${site.worksFor.name}` },
   ],
-  marquee: ['Go', 'NestJS', 'PostgreSQL', 'Redis', 'Job queues', 'Distributed systems'],
+  /** Scrolling strip under the hero: languages, frameworks, data, infra, then concepts. Only what the site or the owner facts back up. */
+  marquee: ['Go', 'Rust', 'TypeScript', 'NestJS', 'PostgreSQL', 'Redis', 'Docker', 'Linux', 'GitLab CI', 'Job queues', 'Distributed systems'],
+  /** The default share image (/og-default.png): the headline above, plus these two lines. */
+  og: {
+    label: 'Software engineer',
+    role: `Backend @ ${site.worksFor.name} · ${site.stack.join(' · ')}`,
+  },
 } as const;

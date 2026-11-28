@@ -154,7 +154,7 @@ Lives in `src/lib/analytics.ts` (the on/off decision) + `src/components/analytic
 
 ## SEO & GEO
 - Per page: title, description, canonical, Open Graph + Twitter card (OG image 1200×630).
-- Case studies get their own OG image at `/work/<slug>/og.png`, rendered at build time (`src/lib/og/`). Its colors are parsed out of `global.css` and converted from OKLCH to hex, so tokens stay the only source. Other pages use `/og-default.png`.
+- Case studies get their own OG image at `/work/<slug>/og.png`, rendered at build time (`src/lib/og/`). Its colors are parsed out of `global.css` and converted from OKLCH to hex, so tokens stay the only source. Other pages use `/og-default.png`, also rendered at build time (`src/lib/og/home.ts`) from the hero's own data (headline lines, photo, sticker, tag, and `hero.og` label + role), so it can't fall behind the page.
 - `@astrojs/sitemap`, `robots.txt` (allow GPTBot, ClaudeBot, PerplexityBot).
 - JSON-LD `Person` with `sameAs` (GitHub, LinkedIn, Medium).
 - `/public/llms.txt` with short factual bio + key links.
@@ -164,12 +164,12 @@ Lives in `src/lib/analytics.ts` (the on/off decision) + `src/components/analytic
 
 ## Approved site copy (from the final design, Oct 2026)
 First-person copy in `src/data/*` and project `teaser` frontmatter was approved by the owner with the final design. It adds these claims on top of the facts below — keep them consistent:
-- Principles: Postgres is usually enough; fewer moving parts; structured logs with request IDs; idempotent jobs and endpoints.
+- Principles (reworded Nov 2026 from backend-specific to general, same beliefs): use what's already there (Postgres as the example); fewer moving parts; built for whoever debugs it (structured logs with request IDs); assume it will fail (safe to run twice, recoverable halfway).
 - Exam seat booking: owner designed and built the concurrency-safe seat claiming (NestJS + PostgreSQL).
 - Graduation screening: owner wrote the Go worker.
 - Maintains backend services for MyUT. First backend job.
 - Side projects: Rust + PostgreSQL LISTEN/NOTIFY sync experiment; REST API in Actix Web (both written up on Medium).
-- Now (Oct 2026): learning CS degree, distributed systems, Rust; building small Rust + PostgreSQL experiments; reading the PostgreSQL docs.
+- Now (Nov 2026): learning the fundamentals (data structures and algorithms, distributed systems) alongside the CS degree, because AI now helps with frameworks and boilerplate; building backend and mobile apps plus research; reading books, not all about tech (no specific titles: owner's choice). Course names are deliberately not listed (they change too often).
 - Toolbox also includes SQL, PHP, Laravel, Actix Web, CI/CD.
 
 ## Owner facts (single source of truth for content)

@@ -8,26 +8,26 @@ export interface Principle {
 
 export const principles: Principle[] = [
   {
-    title: 'Postgres is usually enough.',
-    body: 'Before I add a broker or a cache, I check whether `SKIP LOCKED`, `LISTEN/NOTIFY` or one good index already solves it.',
+    title: 'Use what’s already there.',
+    body: 'Before I add a tool, a library or a service, I check whether what we already run can solve it. Usually it can: Postgres alone has carried queues, locks and real-time sync for me.',
     note: '// one less thing to page me',
     tone: 'primary',
   },
   {
     title: 'Fewer moving parts.',
-    body: 'Every new service is something to deploy, watch and debug. I add one when the problem demands it, not before.',
+    body: 'Every new service, dependency or layer of abstraction is something to understand, deploy and debug. I add one when the problem demands it, not before.',
     note: '// boring is a feature',
     tone: 'accent',
   },
   {
-    title: 'Logs I can actually read.',
-    body: "Structured, with request IDs, written for whoever is on call. Usually that's me.",
+    title: 'Built for whoever debugs it.',
+    body: 'Clear names, readable errors, structured logs with request IDs. Written for the next person who has to understand it, usually future me.',
     note: '// future me says thanks',
     tone: 'secondary',
   },
   {
-    title: 'Idempotent by default.',
-    body: 'Retries will happen. Jobs and endpoints I write are safe to run twice.',
+    title: 'Assume it will fail.',
+    body: 'Networks drop, users double-click, jobs retry. I design so that running something twice is safe and failing halfway is recoverable.',
     note: '// run it again. nothing breaks.',
     tone: 'card',
   },
