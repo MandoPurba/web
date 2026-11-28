@@ -8,7 +8,7 @@ export interface SideProject {
   tags: string[];
   /** Medium article id of the write-up, if any. */
   articleId?: string;
-  /** TODO: repository URL. null renders as TODO. */
+  /** Public repository URL; null = no public code, and the card shows no Code link. */
   repo: string | null;
   tone: 'secondary' | 'accent';
 }
@@ -33,7 +33,7 @@ export const sideProjects: SideProject[] = [
     note: '// borrow checker: 1, me: getting there',
     tags: ['Rust', 'Actix Web', 'REST'],
     articleId: 'rest-apis-with-actix-web-in-rust-9557dab8aa5e',
-    repo: null,
+    repo: 'https://github.com/MandoPurba/rest-api-actix',
     tone: 'accent',
   },
 ];
