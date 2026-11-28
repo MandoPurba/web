@@ -1,0 +1,591 @@
+---
+/**
+ * The site assistant: a glowing orb in the corner (see orb.ts), in a generic "AI" look rather
+ * than the site's neo-brutalism, together with everything it opens.
+ *   - Clues: hover a link or a `data-hint` element for a while and it locks onto it (glowing
+ *     corners) and says what it is in a callout next to the orb. Hover devices only.
+ *   - Click it: a liquid-glass console rises from the bottom (lens.ts: refracting edge + specular
+ *     rim, no blur; text sits on a dimming sheet). Typed questions go to the fine-tuned model when
+ *     `PUBLIC_ASSISTANT_AI=on`; suggestions and every failure get the scripted answers, built from
+ *     site data at build time (`src/data/chat.ts`). Answers are typed out with sources.
+ */
+import { assistantCopy as copy } from '@/data/assistant';
+import { chatTopics, fallbackLinks } from '@/data/chat';
+import { getProjects } from '@/lib/projects';
+
+const topics = chatTopics(await getProjects());
+/** The fine-tuned model answers typed questions (via /api/assistant); off = scripted answers only. */
+const ai = import.meta.env.PUBLIC_ASSISTANT_AI === 'on';
+const chips = topics.filter((topic) => topic.question);
+// Escaped so no answer can close the <script> it is embedded in.
+const data = JSON.stringify({ topics, fallbackLinks, copy }).replace(/</g, '\\u003c');
+const corners = [
+  '-top-px -left-px rounded-tl-xl border-t-2 border-l-2',
+  '-top-px -right-px rounded-tr-xl border-t-2 border-r-2',
+  '-bottom-px -left-px rounded-bl-xl border-b-2 border-l-2',
+  '-right-px -bottom-px rounded-br-xl border-r-2 border-b-2',
+];
+const focus = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--assistant-b)';
+/** Drops of glass on the sheet: chips, input, close button (answers get the same in the script). */
+const drop = 'relative liquid-drop';
+const gradientText = 'bg-linear-to-r from-(--assistant-name-a) to-(--assistant-name-c) bg-clip-text text-transparent';
+const glowDot = 'size-2 shrink-0 rounded-full bg-(--assistant-a) shadow-[0_0_8px_var(--assistant-a)]';
+/** The orb before Three.js loads, or without WebGL. */
+const orbFill =
+  'bg-[radial-gradient(circle_at_35%_30%,var(--assistant-glow),var(--assistant-a)_30%,var(--assistant-b)_65%,var(--assistant-c))]';
+---
+
+<div data-assistant data-state="idle" data-ai={ai ? 'on' : undefined}>
+  <!-- lens.ts adds one refraction filter per glass element here. -->
+  <svg data-lens-filters aria-hidden="true" width="0" height="0" class="absolute"></svg>
+
+  <div
+    data-assistant-lock
+    aria-hidden="true"
+    class="pointer-events-none fixed top-0 left-0 z-40 rounded-xl bg-(--assistant-b)/6 opacity-0 transition-[opacity,transform,width,height] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] [filter:drop-shadow(0_0_6px_var(--assistant-b))] data-on:opacity-100"
+  >
+    {corners.map((corner) => <span class:list={['absolute size-4 border-(--assistant-b)', corner]} />)}
+  </div>
+
+  <div
+    data-assistant-launcher
+    class="fixed right-4 bottom-4 z-40 transition-[opacity,scale] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] data-off:pointer-events-none data-off:scale-75 data-off:opacity-0 md:right-6 md:bottom-6"
+  >
+    <div
+      data-assistant-callout
+      aria-hidden="true"
+      class="liquid-glass pointer-events-none absolute right-full bottom-2 mr-3 w-max max-w-[min(18rem,calc(100vw-8rem))] translate-x-2 scale-95 rounded-2xl p-1.5 opacity-0 transition-[opacity,translate,scale] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] data-on:translate-x-0 data-on:scale-100 data-on:opacity-100"
+    >
+      <div class="liquid-sheet rounded-xl px-3 py-2 text-(--assistant-ink)">
+        <p class="mb-1 flex items-center gap-2 text-[0.6875rem] font-semibold tracking-[0.12em] uppercase">
+          <span class:list={[glowDot, 'animate-pulse']}></span>
+          <span data-callout-kind class={gradientText}></span>
+        </p>
+        <p data-callout-text class="text-sm leading-snug"></p>
+      </div>
+    </div>
+    <button
+      type="button"
+      data-assistant-open
+      data-hint={copy.hint}
+      aria-label={copy.open}
+      aria-expanded="false"
+      aria-controls="assistant-console"
+      class:list={['relative block size-18 rounded-full transition-[scale] duration-150 active:scale-95', focus]}
+    >
+      <span data-orb-fallback aria-hidden="true" class:list={['orb-glow absolute inset-[16%] rounded-full', orbFill]}></span>
+      <canvas data-orb aria-hidden="true" class="orb-glow absolute -inset-2 size-[calc(100%+1rem)]"></canvas>
+    </button>
+  </div>
+
+  <section
+    id="assistant-console"
+    data-console
+    role="dialog"
+    aria-labelledby="assistant-title"
+    hidden
+    class="liquid-glass fixed inset-x-0 bottom-0 z-60 mx-auto flex max-h-[min(40rem,85dvh)] w-full translate-y-8 flex-col rounded-t-[28px] p-2.5 pb-0 opacity-0 transition-[translate,opacity] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] data-on:translate-y-0 data-on:opacity-100 md:bottom-6 md:w-[min(44rem,calc(100vw-3rem))] md:rounded-[28px] md:pb-2.5"
+  >
+    <!-- The clear frame is the glass; everything readable sits on this dimming sheet. -->
+    <div class="liquid-sheet flex min-h-0 flex-1 flex-col overflow-hidden rounded-t-[20px] text-(--assistant-ink) md:rounded-[20px]">
+      <header class="flex items-center gap-3 px-4 py-3 md:px-5">
+        <span class="relative size-11 shrink-0">
+          <span data-orb-fallback aria-hidden="true" class:list={['orb-glow absolute inset-[18%] rounded-full', orbFill]}></span>
+          <canvas data-orb-mirror aria-hidden="true" class="orb-glow absolute inset-0 size-full"></canvas>
+        </span>
+        <div class="min-w-0 flex-1">
+          <p id="assistant-title" class="text-base font-semibold">
+            <span class={gradientText}>{copy.name}</span>
+            <span class="font-normal text-(--assistant-ink-muted)">· {copy.role}</span>
+          </p>
+          <p class="flex items-center gap-2 text-xs text-(--assistant-ink-muted)">
+            <span class:list={[glowDot, 'animate-pulse']}></span>
+            <span>{copy.status} · {ai ? copy.noteAi : copy.note}</span>
+          </p>
+        </div>
+        <kbd class="liquid-drop relative hidden rounded-md px-1.5 py-0.5 font-mono text-[0.6875rem] text-(--assistant-ink-muted) md:inline">Esc</kbd>
+        <button
+          type="button"
+          data-console-close
+          aria-label={copy.close}
+          class:list={['flex size-9 shrink-0 items-center justify-center rounded-full text-xl text-(--assistant-ink-muted) transition-colors hover:text-(--assistant-ink)', drop, focus]}
+        >
+          <span aria-hidden="true">×</span>
+        </button>
+      </header>
+
+      <ol data-console-log role="log" aria-live="polite" class="flex min-h-48 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4 md:px-5"></ol>
+
+      <div class="px-4 pb-3 md:px-5">
+        <p class="mb-2 text-xs font-medium text-(--assistant-ink-muted)">{copy.suggestions}</p>
+        <div class="flex max-h-24 flex-wrap gap-2 overflow-y-auto p-0.5">
+          {
+            chips.map((topic) => (
+              <button
+                type="button"
+                data-console-ask={topic.id}
+                class:list={[
+                  'rounded-full px-3 py-1.5 text-left text-sm transition-[box-shadow,translate] duration-200 hover:-translate-y-px hover:shadow-[inset_0_1px_0_var(--assistant-sheen),0_6px_14px_-6px_var(--assistant-shadow)]',
+                  drop,
+                  focus,
+                ]}
+              >
+                {topic.question}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <form
+        data-console-form
+        class:list={[
+          'mx-3 mb-3 flex items-center gap-2 rounded-full py-1.5 pr-1.5 pl-4 transition-[box-shadow] duration-200 focus-within:outline-2 focus-within:outline-(--assistant-b) md:mx-4 md:mb-4',
+          drop,
+        ]}
+      >
+        <label for="assistant-input" class="sr-only">{copy.placeholder}</label>
+        <input
+          id="assistant-input"
+          name="question"
+          type="text"
+          autocomplete="off"
+          maxlength="200"
+          placeholder={copy.placeholder}
+          class="min-w-0 flex-1 bg-transparent text-sm text-(--assistant-ink) outline-none placeholder:text-(--assistant-ink-muted)"
+        />
+        <button
+          type="submit"
+          aria-label={copy.send}
+          class:list={[
+            'flex size-9 shrink-0 items-center justify-center rounded-full bg-linear-to-b from-(--assistant-bubble) to-(--assistant-bubble-2) text-(--assistant-on-bubble) shadow-[inset_0_1px_0_var(--assistant-sheen),0_4px_12px_-4px_var(--assistant-shadow)] transition-[scale] duration-150 hover:scale-105 active:scale-95',
+            focus,
+          ]}
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" class="fill-none stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"></path>
+          </svg>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <script type="application/json" data-assistant-data set:html={data} />
+</div>
+
+<script>
+  import { hints, type assistantCopy } from '@/data/assistant';
+  import { matchTopic, type ChatLink, type ChatTopic } from '@/lib/chat';
+
+  type State = 'idle' | 'scan' | 'thinking' | 'speaking';
+
+  /** Clues: hover this long, the callout stays this long, lingers after you leave, and not again for `again`. */
+  const HINT = { after: 1200, show: 6000, linger: 2000, again: 30000 };
+  /** How long it "scans" at least before an answer starts typing (ms), and the brackets' gap around a target (px). */
+  const THINK = 550;
+  /** How long to wait for the model before falling back to the scripted answer (a sleeping Space takes longer). */
+  const MODEL_TIMEOUT = 20_000;
+  const LOCK_PAD = 6;
+
+  const root = document.querySelector<HTMLElement>('[data-assistant]');
+  const $ = <T extends Element>(selector: string) => root?.querySelector<T>(selector) ?? null;
+  const lock = $<HTMLElement>('[data-assistant-lock]');
+  const launcher = $<HTMLElement>('[data-assistant-launcher]');
+  const callout = $<HTMLElement>('[data-assistant-callout]');
+  const calloutKind = $<HTMLElement>('[data-callout-kind]');
+  const calloutText = $<HTMLElement>('[data-callout-text]');
+  const openButton = $<HTMLButtonElement>('[data-assistant-open]');
+  const panel = $<HTMLElement>('[data-console]');
+  const log = $<HTMLOListElement>('[data-console-log]');
+  const form = $<HTMLFormElement>('[data-console-form]');
+  const input = $<HTMLInputElement>('#assistant-input');
+  const json = $('[data-assistant-data]')?.textContent;
+
+  if (root && lock && launcher && callout && calloutKind && calloutText && openButton && panel && log && form && input && json) {
+    const { topics, fallbackLinks, copy } = JSON.parse(json) as {
+      topics: ChatTopic[];
+      fallbackLinks: ChatLink[];
+      copy: typeof assistantCopy;
+    };
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const setState = (state: State) => (root.dataset.state = state);
+    const isOpen = () => !panel.hidden;
+
+    /** Types `text` into `el` a few characters per frame. Returns a function that finishes it at once. */
+    const typeOut = (el: HTMLElement, text: string, onTick: () => void, done: () => void) => {
+      let frame = 0;
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        cancelAnimationFrame(frame);
+        el.textContent = text;
+        el.classList.remove('typing');
+        done();
+      };
+      if (reduced) {
+        finish();
+        return finish;
+      }
+      const step = Math.max(2, Math.ceil(text.length / 90));
+      let shown = 0;
+      el.classList.add('typing');
+      const tick = () => {
+        shown += step;
+        if (shown >= text.length) return finish();
+        el.textContent = text.slice(0, shown);
+        onTick();
+        frame = requestAnimationFrame(tick);
+      };
+      frame = requestAnimationFrame(tick);
+      return finish;
+    };
+
+    // --- Clues --------------------------------------------------------------
+
+    /** What it says about an element, or null when it has nothing to say. */
+    const hintFor = (el: Element): string | null => {
+      // The nearest one wins: a link inside a hinted card speaks for itself.
+      const near = el.closest<HTMLElement>('[data-hint], a[href]');
+      if (!near) return null;
+      if (near.dataset.hint) return near.dataset.hint;
+      const link = near as HTMLAnchorElement;
+      const url = new URL(link.href, location.href);
+      if (url.protocol === 'mailto:') return hints.mail;
+      if (url.origin !== location.origin) {
+        const host = url.hostname.replace(/^www\./, '');
+        return hints.external[host] ?? hints.anyExternal(host);
+      }
+      const here = url.pathname === location.pathname;
+      const label = link.textContent?.trim() ?? '';
+      if (url.hash) {
+        const id = decodeURIComponent(url.hash.slice(1));
+        if (id === 'top' && here) return hints.top;
+        const title = here ? document.getElementById(id)?.querySelector('h1, h2')?.textContent?.trim() : null;
+        return title ? hints.section(title) : here ? null : hints.otherPage(label);
+      }
+      if (url.pathname.startsWith('/work/')) return hints.caseStudy;
+      if (url.pathname === '/writing') return hints.writing;
+      if (url.pathname === '/rss.xml') return hints.rss;
+      if (url.pathname.startsWith('/llms')) return hints.llms;
+      if (url.pathname === '/') return here ? hints.top : hints.home;
+      return null;
+    };
+
+    /** The callout's label for what it locked onto. */
+    const kindOf = (el: Element) => {
+      if (!(el instanceof HTMLAnchorElement)) return el instanceof HTMLButtonElement ? copy.kinds.button : copy.kinds.element;
+      if (el.protocol === 'mailto:') return copy.kinds.email;
+      if (el.origin !== location.origin) return copy.kinds.external;
+      return el.hash && el.pathname === location.pathname ? copy.kinds.section : copy.kinds.page;
+    };
+
+    const saidAt = new WeakMap<Element, number>();
+    let hovered: Element | null = null;
+    let telling: Element | null = null;
+    let dueTimer = 0;
+    let hideTimer = 0;
+    let finishCallout: (() => void) | null = null;
+
+    const hideClue = () => {
+      window.clearTimeout(hideTimer);
+      finishCallout?.();
+      delete lock.dataset.on;
+      delete callout.dataset.on;
+      telling = null;
+      if (root.dataset.state === 'scan') setState('idle');
+    };
+    const hideClueIn = (ms: number) => {
+      window.clearTimeout(hideTimer);
+      hideTimer = window.setTimeout(hideClue, ms);
+    };
+    const tell = (el: Element) => {
+      if (el !== hovered || isOpen() || performance.now() - (saidAt.get(el) ?? -Infinity) < HINT.again) return;
+      const hint = hintFor(el);
+      if (!hint) return;
+      saidAt.set(el, performance.now());
+      telling = el;
+      // Lock on: brackets around the target, a little outside its box.
+      const box = (el.closest('[data-hint], a[href]') ?? el).getBoundingClientRect();
+      lock.style.transform = `translate(${box.left - LOCK_PAD}px, ${box.top - LOCK_PAD}px)`;
+      lock.style.width = `${box.width + LOCK_PAD * 2}px`;
+      lock.style.height = `${box.height + LOCK_PAD * 2}px`;
+      lock.dataset.on = '';
+      calloutKind.textContent = `scan · ${kindOf(el)}`;
+      callout.dataset.on = '';
+      finishCallout?.();
+      finishCallout = typeOut(calloutText, hint, () => {}, () => (finishCallout = null));
+      setState('scan');
+      hideClueIn(HINT.show);
+    };
+    const wait = () => {
+      window.clearTimeout(dueTimer);
+      const el = hovered;
+      if (el) dueTimer = window.setTimeout(() => tell(el), HINT.after);
+    };
+
+    // Clues need a hovering pointer; on touch screens the core only opens the console.
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      document.addEventListener(
+        'mouseover',
+        (e) => {
+          const anchor = (e.target as Element).closest?.('[data-hint], a[href]') ?? null;
+          const thing = anchor && !anchor.closest('[data-console]') ? anchor : null;
+          if (thing === hovered) return;
+          hovered = thing;
+          if (telling && telling !== thing) hideClueIn(HINT.linger);
+          wait();
+        },
+        { passive: true },
+      );
+      // The brackets would point at the wrong place once the page moves; the clock starts again when it stops.
+      addEventListener(
+        'scroll',
+        () => {
+          if (telling) hideClue();
+          wait();
+        },
+        { passive: true },
+      );
+    }
+
+    // --- Console ------------------------------------------------------------
+
+    const scrollDown = () => (log.scrollTop = log.scrollHeight);
+    /** Who's talking: a small orb and the assistant's name. */
+    const tag = (text: string) => {
+      const row = document.createElement('span');
+      row.className = 'flex items-center gap-2 self-start text-xs font-semibold';
+      const dot = document.createElement('span');
+      dot.className = 'size-3 rounded-full bg-linear-to-br from-(--assistant-a) via-(--assistant-b) to-(--assistant-c) shadow-[0_0_10px_var(--assistant-b)]';
+      const name = document.createElement('span');
+      name.className = 'bg-linear-to-r from-(--assistant-name-a) to-(--assistant-name-c) bg-clip-text text-transparent';
+      name.textContent = text;
+      row.append(dot, name);
+      return row;
+    };
+
+    let finishAnswer: (() => void) | null = null;
+    let thinkingRow: HTMLLIElement | null = null;
+    const ai = root.dataset.ai === 'on';
+    const history: { role: 'user' | 'assistant'; content: string }[] = [];
+    let asked = 0;
+    let warmed = false;
+
+    const addVisitor = (text: string) => {
+      const item = document.createElement('li');
+      item.className = 'flex justify-end';
+      const p = document.createElement('p');
+      p.className =
+        'max-w-[85%] rounded-2xl rounded-br-md bg-linear-to-b from-(--assistant-bubble) to-(--assistant-bubble-2) px-4 py-2.5 text-[0.9375rem] leading-relaxed text-(--assistant-on-bubble) shadow-[inset_0_1px_0_var(--assistant-sheen),0_6px_16px_-8px_var(--assistant-shadow)]';
+      p.textContent = text;
+      const who = document.createElement('span');
+      who.className = 'sr-only';
+      who.textContent = `${copy.you}: `;
+      p.prepend(who);
+      item.append(p);
+      log.append(item);
+      scrollDown();
+    };
+
+    const addThinking = () => {
+      const item = document.createElement('li');
+      item.className = 'flex flex-col gap-2';
+      const text = document.createElement('span');
+      text.className =
+        'animate-shimmer self-start bg-linear-to-r from-(--assistant-ink-muted) via-(--assistant-name-c) to-(--assistant-ink-muted) bg-size-[200%_100%] bg-clip-text text-sm text-transparent';
+      text.textContent = `${copy.thinking}…`;
+      item.append(tag(copy.name), text);
+      log.append(item);
+      scrollDown();
+      return item;
+    };
+
+    const sourcesOf = (links: ChatLink[]) => {
+      const row = document.createElement('div');
+      row.className = 'flex flex-wrap items-center gap-2';
+      const title = document.createElement('span');
+      title.className = 'text-xs text-(--assistant-ink-muted)';
+      title.textContent = copy.sources;
+      row.append(title);
+      links.forEach((link, i) => {
+        const a = document.createElement('a');
+        a.href = link.href;
+        a.textContent = `[${i + 1}] ${link.label} ↗`;
+        a.className =
+          'liquid-drop relative rounded-full px-2.5 py-1 text-xs font-medium transition-[box-shadow,translate] duration-200 hover:-translate-y-px hover:shadow-[inset_0_1px_0_var(--assistant-sheen),0_6px_14px_-6px_var(--assistant-shadow)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--assistant-b)';
+        if (a.origin !== location.origin && a.protocol !== 'mailto:') {
+          a.target = '_blank';
+          a.rel = 'noopener';
+        }
+        row.append(a);
+      });
+      return row;
+    };
+
+    const addAnswer = (text: string, links: ChatLink[] = []) => {
+      const item = document.createElement('li');
+      item.className = 'liquid-drop relative flex max-w-[92%] flex-col gap-2 self-start rounded-2xl rounded-tl-md px-4 py-3';
+      // Screen readers get the whole answer at once; the typing is only for the eyes.
+      const typed = document.createElement('p');
+      typed.className = 'max-w-[62ch] text-[0.9375rem] leading-relaxed';
+      typed.setAttribute('aria-hidden', 'true');
+      const full = document.createElement('p');
+      full.className = 'sr-only';
+      full.textContent = text;
+      item.append(tag(copy.name), typed, full);
+      log.append(item);
+      setState('speaking');
+      finishAnswer = typeOut(typed, text, scrollDown, () => {
+        finishAnswer = null;
+        if (links.length > 0) item.append(sourcesOf(links));
+        setState('idle');
+        scrollDown();
+      });
+    };
+
+    /** The fine-tuned model's answer, or null when it is off or can't answer in time. */
+    const askModel = async (question: string) => {
+      if (!ai) return null;
+      try {
+        const res = await fetch('/api/assistant', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question, history: history.slice(-8) }),
+          signal: AbortSignal.timeout(MODEL_TIMEOUT),
+        });
+        if (!res.ok) return null;
+        const { answer } = (await res.json()) as { answer?: unknown };
+        return typeof answer === 'string' && answer.trim() ? answer.trim() : null;
+      } catch {
+        return null;
+      }
+    };
+
+    /** Typed questions go to the model; suggestions (`scripted`) and any failure get the scripted answer. */
+    const ask = (question: string, topic: ChatTopic | null, scripted = false) => {
+      // A new question cuts the current one short.
+      finishAnswer?.();
+      thinkingRow?.remove();
+      const turn = ++asked;
+      addVisitor(question);
+      thinkingRow = addThinking();
+      setState('thinking');
+      const atLeast = new Promise((resolve) => window.setTimeout(resolve, reduced ? 0 : THINK));
+      void Promise.all([scripted ? null : askModel(question), atLeast]).then(([model]) => {
+        if (turn !== asked) return;
+        thinkingRow?.remove();
+        thinkingRow = null;
+        const text = model ?? topic?.answer ?? copy.fallback;
+        // Sources come from the scripted match either way, so every answer points back at the site.
+        const links = topic?.links ?? (model ? [] : fallbackLinks);
+        history.push({ role: 'user', content: question }, { role: 'assistant', content: text });
+        addAnswer(text, links);
+      });
+    };
+
+    const open = () => {
+      hideClue();
+      panel.hidden = false;
+      // Next frame, so the rise-in transition runs from the hidden position.
+      requestAnimationFrame(() => requestAnimationFrame(() => (panel.dataset.on = '')));
+      launcher.dataset.off = '';
+      launcher.inert = true;
+      openButton.setAttribute('aria-expanded', 'true');
+      if (!log.childElementCount) addAnswer(ai ? copy.greetingAi : copy.greeting);
+      // Wake the model's Space now, so it's up by the time the first question is typed.
+      if (ai && !warmed) {
+        warmed = true;
+        fetch('/api/assistant').catch(() => {});
+      }
+      // On touch screens, don't throw the keyboard up before they've read anything.
+      const first = matchMedia('(pointer: fine)').matches ? input : panel.querySelector<HTMLElement>('[data-console-close]');
+      first?.focus({ preventScroll: true });
+    };
+    const close = (refocus = true) => {
+      delete panel.dataset.on;
+      delete launcher.dataset.off;
+      launcher.inert = false;
+      openButton.setAttribute('aria-expanded', 'false');
+      const hide = () => {
+        if (!('on' in panel.dataset)) panel.hidden = true;
+      };
+      if (reduced) hide();
+      else window.setTimeout(hide, 260);
+      if (refocus) openButton.focus({ preventScroll: true });
+    };
+
+    openButton.addEventListener('click', open);
+    panel.querySelector('[data-console-close]')?.addEventListener('click', () => close());
+    addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isOpen()) close();
+    });
+    panel.addEventListener('click', (e) => {
+      const target = e.target as Element;
+      const chip = target.closest<HTMLButtonElement>('[data-console-ask]');
+      if (chip) {
+        ask(chip.textContent?.trim() ?? '', topics.find((t) => t.id === chip.dataset.consoleAsk) ?? null, true);
+        return;
+      }
+      // Following a source to somewhere on this site: get the console out of the way.
+      const link = target.closest<HTMLAnchorElement>('a[href]');
+      if (link && link.origin === location.origin) close(false);
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const question = input.value.trim();
+      if (!question) return;
+      input.value = '';
+      ask(question, matchTopic(question, topics));
+    });
+
+    // --- Liquid glass ---------------------------------------------------------
+
+    const filters = $<SVGSVGElement>('[data-lens-filters]');
+    if (filters) {
+      void import('./lens').then(({ liquidLens }) => {
+        liquidLens(panel, filters, 'assistant-lens-console', { bezel: 26, refraction: 18, specular: 0.55 });
+        liquidLens(callout, filters, 'assistant-lens-callout', { bezel: 12, refraction: 8, specular: 0.45 });
+      });
+    }
+
+    // --- Orb ----------------------------------------------------------------
+
+    // Three.js loads when the browser is idle; until then (or without WebGL) a CSS orb stands in.
+    const orbCanvas = $<HTMLCanvasElement>('[data-orb]');
+    const probe = document.createElement('canvas').getContext('webgl2') ?? document.createElement('canvas').getContext('webgl');
+    if (orbCanvas && probe) {
+      probe.getExtension('WEBGL_lose_context')?.loseContext();
+      const load = () =>
+        import('./orb')
+          .then(({ startOrb }) => {
+            const drawn = startOrb({ canvas: orbCanvas, root, hoverTarget: openButton, mirror: $('[data-orb-mirror]'), mirrorActive: isOpen, reduced });
+            if (drawn) root.querySelectorAll<HTMLElement>('[data-orb-fallback]').forEach((el) => (el.hidden = true));
+          })
+          .catch(() => {});
+      if (typeof requestIdleCallback === 'function') requestIdleCallback(load, { timeout: 3000 });
+      else window.setTimeout(load, 1000);
+    }
+  }
+</script>
+
+<style>
+  /* The orb glows, brighter and warmer as it gets busier. */
+  .orb-glow {
+    filter: drop-shadow(0 0 10px var(--assistant-b));
+    transition: filter 300ms ease;
+  }
+  :global([data-state='scan']) .orb-glow,
+  :global([data-state='speaking']) .orb-glow {
+    filter: drop-shadow(0 0 14px var(--assistant-a));
+  }
+  :global([data-state='thinking']) .orb-glow {
+    filter: drop-shadow(0 0 18px var(--assistant-c));
+  }
+
+  /* Block caret while an answer or a clue is being typed. */
+  [data-assistant] :global(.typing)::after {
+    content: '▍';
+    animation: var(--animate-blink);
+  }
+</style>

@@ -1,0 +1,63 @@
+{
+  "_": "Ways a recruiter might ask for each topic in /assistant/facts.json. The answer is the topic's own answer (English) or its translation in answers.id.json (Indonesian).",
+  "hello": {
+    "en": ["hi", "hello", "hey there", "good morning", "hi, who am I talking to?"],
+    "id": ["halo", "hai", "selamat pagi", "permisi", "halo, ini siapa?"]
+  },
+  "about": {
+    "en": ["Who are you?", "Tell me about yourself.", "Can you introduce yourself?", "What do you do?", "Give me a quick intro.", "Who is Romando?", "What does Romando do?", "Summarize your profile in one line."],
+    "id": ["Kamu siapa?", "Ceritakan tentang dirimu.", "Boleh perkenalkan diri?", "Kamu kerja sebagai apa?", "Perkenalan singkat dong.", "Romando itu siapa?", "Romando kerjanya apa?", "Ringkas profilmu dalam satu kalimat."]
+  },
+  "job": {
+    "en": ["Where do you work?", "What's your current job?", "Who is your employer?", "Tell me about your work experience.", "What's your role right now?", "Where are you working these days?", "How long have you been a backend developer?", "What's your experience?"],
+    "id": ["Kamu kerja di mana?", "Pekerjaanmu sekarang apa?", "Siapa tempat kerjamu sekarang?", "Ceritakan pengalaman kerjamu.", "Posisimu sekarang apa?", "Sekarang kerja di mana?", "Sudah berapa lama jadi backend developer?", "Pengalamanmu apa saja?"]
+  },
+  "exam-seat-booking": {
+    "en": ["Tell me about the exam seat booking.", "How does the seat booking system work?", "What was your part in course registration?", "Explain the exam seat booking project.", "What did you build for exam registration?", "How did you handle thousands of students booking at once?"],
+    "id": ["Ceritakan soal booking kursi ujian.", "Bagaimana sistem booking kursi bekerja?", "Apa peranmu di registrasi mata kuliah?", "Jelaskan proyek booking kursi ujian.", "Apa yang kamu bangun untuk registrasi ujian?", "Bagaimana kamu menangani ribuan mahasiswa yang booking bersamaan?"]
+  },
+  "graduation-screening-worker": {
+    "en": ["Tell me about the graduation screening worker.", "What is the graduation screening service?", "Explain the Go worker you wrote.", "How does the graduation screening work?", "What did you do on graduation screening?", "Tell me about your job queue project."],
+    "id": ["Ceritakan worker screening kelulusan.", "Apa itu layanan screening kelulusan?", "Jelaskan worker Go yang kamu tulis.", "Bagaimana screening kelulusan bekerja?", "Apa yang kamu kerjakan di screening kelulusan?", "Ceritakan proyek job queue kamu."]
+  },
+  "side": {
+    "en": ["Any side projects?", "What do you build outside work?", "Tell me about your personal projects.", "What are your Rust projects?", "Do you have hobby projects?", "What experiments have you done?"],
+    "id": ["Ada side project?", "Apa yang kamu bangun di luar kerja?", "Ceritakan proyek pribadimu.", "Proyek Rust kamu apa saja?", "Punya proyek hobi?", "Eksperimen apa saja yang pernah kamu buat?"]
+  },
+  "built": {
+    "en": ["What have you built?", "What are your main projects at work?", "Show me your portfolio highlights.", "What systems have you worked on?", "What are you most proud of at work?", "List your work projects."],
+    "id": ["Apa saja yang sudah kamu bangun?", "Proyek utamamu di kantor apa saja?", "Apa highlight portofoliomu?", "Sistem apa saja yang pernah kamu kerjakan?", "Pekerjaan apa yang paling kamu banggakan?", "Sebutkan proyek-proyek kerjamu."]
+  },
+  "stack": {
+    "en": ["What's your stack?", "What technologies do you use?", "What are your skills?", "What's in your toolbox?", "Which tools do you work with?", "What tech do you know?"],
+    "id": ["Stack kamu apa?", "Teknologi apa yang kamu pakai?", "Skill kamu apa saja?", "Apa isi toolbox kamu?", "Tools apa yang biasa kamu pakai?", "Teknologi apa yang kamu kuasai?"]
+  },
+  "how": {
+    "en": ["How do you work?", "What are your engineering principles?", "What's your approach to backend design?", "What do you believe about building systems?", "How do you make technical decisions?", "What's your philosophy as an engineer?"],
+    "id": ["Bagaimana cara kerjamu?", "Apa prinsip engineering kamu?", "Bagaimana pendekatanmu dalam desain backend?", "Apa yang kamu yakini soal membangun sistem?", "Bagaimana kamu mengambil keputusan teknis?", "Apa filosofimu sebagai engineer?"]
+  },
+  "now": {
+    "en": ["What are you up to now?", "What are you learning?", "What are you currently reading?", "What are you working on lately?", "What's next for you?"],
+    "id": ["Sekarang lagi sibuk apa?", "Lagi belajar apa?", "Sekarang lagi baca apa?", "Akhir-akhir ini lagi mengerjakan apa?", "Rencanamu selanjutnya apa?"]
+  },
+  "education": {
+    "en": ["What's your education?", "Where did you study?", "Do you have a degree?", "What school did you go to?", "Any certifications?", "Tell me about your education background."],
+    "id": ["Pendidikanmu apa?", "Kamu kuliah di mana?", "Kamu punya gelar?", "Dulu sekolah di mana?", "Punya sertifikasi?", "Ceritakan latar belakang pendidikanmu."]
+  },
+  "location": {
+    "en": ["Where are you based?", "Where do you live?", "What's your location?", "Which city are you in?", "What timezone are you in?"],
+    "id": ["Kamu tinggal di mana?", "Domisilimu di mana?", "Lokasimu di mana?", "Kamu di kota apa?", "Zona waktumu apa?"]
+  },
+  "languages": {
+    "en": ["What languages do you speak?", "Do you speak English?", "Can we talk in English?"],
+    "id": ["Kamu bisa bahasa apa saja?", "Kamu bisa bahasa Inggris?", "Bisa ngobrol pakai bahasa Inggris?"]
+  },
+  "writing": {
+    "en": ["Do you write?", "Where can I read your articles?", "Do you have a blog?", "Where do you publish posts?"],
+    "id": ["Kamu suka menulis?", "Di mana aku bisa baca artikelmu?", "Punya blog?", "Kamu menulis di mana?"]
+  },
+  "contact": {
+    "en": ["How can I reach you?", "How do I contact you?", "What's the best way to get in touch?", "I'd like to talk about a role. How?", "Where can I message you?", "Can I hire you?"],
+    "id": ["Bagaimana cara menghubungimu?", "Kontak kamu apa?", "Cara terbaik menghubungimu?", "Saya mau bicara soal lowongan, caranya?", "Di mana saya bisa kirim pesan?", "Bisa saya rekrut?"]
+  }
+}

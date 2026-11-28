@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Personal portfolio of Romando Purba (Backend Developer). Astro static site, neo-brutalist design, scroll-driven Three.js scene.
+Personal portfolio of Romando Purba (Backend Developer). Astro static site, neo-brutalist design, scroll-driven GSAP motion.
 
 ## Working agreement
 - We work step by step. Do ONLY the task requested. No extra features, refactors, or files.
@@ -20,8 +20,7 @@ bunx astro check
 ## Stack (decided — do not change without asking)
 - Astro (static output), bun (`bun.lock` is the only lockfile), strict TypeScript 6 (`astro check` does not support TS 7)
 - Tailwind v4 (`@tailwindcss/vite`), tokens in `@theme`
-- React ONLY as an island for the 3D scene
-- three + @react-three/fiber + @react-three/drei
+- three (vanilla, no React/R3F) ONLY for the assistant orb, lazy-loaded when the browser is idle
 - GSAP + ScrollTrigger for scroll-driven animation (no anime.js, no second animation lib)
 - No smooth-scroll library: native scrolling only (Lenis was removed as unused)
 - MDX content collections for project case studies
@@ -31,9 +30,13 @@ bunx astro check
 
 ## Architecture rules
 - Sections are `.astro` components → zero JS by default. Motion lives in one bundled script (`src/scripts/motion.ts`) driven by `data-*` hooks.
-- Mascot (`src/components/mascot/`): the only `<Canvas>` on the site, on every page (desktop only, `client:media`, loaded when idle): a fixed, full-viewport, pointer-events-none overlay in CSS-pixel units (orthographic, zoom 1). It never covers content with interactive area except its own hit box; the cursor-grab game blocks clicks only until the user shakes the cursor or presses Escape (10 s timeout). Disabled under reduced motion. Behaviours: wanders anywhere at random, leaving paw prints that fade slowly; stroking → purr → nap; the cursor sometimes becomes a fish it chases and eats (clicks still work); light mode: scratches/doodles (scratch, meow, heart, scribble) on cards or on the page (marks are pointer-events-none and fade); dark mode: carries a flashlight it aims itself (ahead while walking, looks around while resting), the beam inverts the page back to a light look; tour guide: hover a link or a `data-hint` element for 1.2 s and it points at it and says what it is in a speech bubble (own `data-hint` / `data-hint-dark` first, else derived from the link; copy in `hints` in `src/data/mascot.ts`); if the cursor stays, it says so again every 15 s and the third time it gets annoyed, clicks it itself, then grumbles up close (it only grows, walking in place, to come toward you; it turns its back and shrinks to walk away) (only buttons and same-page links; links that leave the page get a refusal; `data-no-poke` + `data-hint-more="a|b"` give teasing follow-ups instead, used on the hero photo so the visitor flips it themselves); drag it to move it: asleep it naps on, awake it gets angry, and that adds up with clicks (click = 1 for 2.5 s, awake carry = 2 for 20 s; 5 → it grabs the cursor until shaken off); never shows sleepy faces while walking. The R3F wrapper must keep `style={{ pointerEvents: 'none' }}` or the full-screen canvas swallows every click.
+- Site assistant (`src/components/assistant/`, copy in `src/data/assistant.ts`), on every page and every device. Launcher: a glowing Three.js orb (`orb.ts`) fixed bottom-right; a CSS gradient orb stands in until it loads, without WebGL, or if its shader fails. Its mood is `data-state` on `[data-assistant]`: `idle` · `scan` (clue) · `thinking` · `speaking`; it leans toward the cursor and zooms on hover. The console header shows the same orb, copied into a 2D canvas (one WebGL context only).
+  - Clues: hover a link or a `data-hint` element for 1.2 s and it locks onto it (corner brackets) and types what it is in a callout by the core (own `data-hint` first, else derived from the link; copy in `hints`). Hover devices only; not repeated for the same element within 30 s; hidden on scroll; no auto-clicking.
+  - Click it: a glass console rises from the bottom (bottom sheet on mobile, centered on desktop). Typed questions go to the fine-tuned model (below) when `PUBLIC_ASSISTANT_AI=on`; suggestion chips, and every model failure or timeout (20 s), get the scripted answers. Scripted answers are built at build time in `src/data/chat.ts` from `src/config/site.ts`, `src/data/*` and published case studies only, in the owner's words ("I"), typed out, with the sections they come from as numbered source links. Questions are matched on keywords (`src/lib/chat.ts`; phrase 2, word 1, word prefix 0.5, ties go to the earlier topic); no match → fallback with the email. Suggestion chips = topics with a `question`. Messages are built with `textContent`, never `innerHTML`; screen readers get each answer whole (the typing is `aria-hidden`). Escape closes it.
+  - Model: Qwen2.5 0.5B Instruct + LoRA, trained from `training/` on Colab (`colab.ipynb`, free T4) or on the Mac with mlx-lm (see `training/README.md`), served by llama.cpp on a free Hugging Face Space, reached only through `netlify/functions/assistant.mts` (`/api/assistant`: same-origin check, per-IP rate limit, 200-char questions, last 4 turns, 25 s upstream timeout; env `ASSISTANT_URL`, `ASSISTANT_API_KEY`). Its system prompt (rules + fact sheet) is `systemPrompt()` in `src/data/chat.ts`, published at `/assistant/facts.json`: training and the function both read that file, so the model always answers with the fact sheet it was trained on. The console labels it as a small AI that can be wrong; sources still come from the scripted match.
+  - Training data (`training/data/`): question paraphrases (EN + ID), Indonesian translations of each answer (with the English `source` they were made from; `build_dataset.py` refuses stale or fact-losing ones), narrow Q&A, and refusals (`unknown` → email, `offTopic` → decline). Never put a fact in training data that isn't in `facts.json`. `eval.py` holds out questions; a retrain ships only if all pass. Retrain after any content change.
 - Each HTML section = one animation "chapter" (`data-chapter`).
-- All meaningful text lives in HTML, never inside the canvas.
+- All meaningful text lives in HTML.
 
 ## Design system (neo-brutalism)
 
@@ -43,7 +46,7 @@ bunx astro check
 - NEVER hardcode colors (no hex, no `oklch()`, no `bg-[#...]`, no `text-black`/`text-white`) outside `src/styles/global.css`.
 - Rebranding/theming = edit variables only. No component changes.
 - Every surface token has a matching `-foreground` with WCAG AA contrast.
-- Dark mode = `.dark` class on `<html>` overriding the same variables. No `dark:` per-component overrides unless unavoidable.
+- Light mode only: no dark mode, no theme toggle, no `.dark` class or `dark:` variants.
 
 ## Analytics
 Lives in `src/lib/analytics.ts` (the on/off decision) + `src/components/analytics/{Analytics,ConsentBanner}.astro`, mounted in `BaseLayout`.
@@ -51,7 +54,7 @@ Lives in `src/lib/analytics.ts` (the on/off decision) + `src/components/analytic
 - Load ONLY when `import.meta.env.PROD` and `PUBLIC_GA_ID` is a valid `G-…` ID. Never in dev/preview: the Partytown integration itself is only added in `astro.config.mjs` when that is true (keep the two checks in sync), and the snippet configures nothing on a localhost host, so `bun run preview` sends no hits.
 - Load via Partytown (`@astrojs/partytown`, `type="text/partytown"`) → off main thread, must not affect LCP/INP. `forward: ['dataLayer.push']` is what lets the consent grant reach gtag inside the worker.
 - Consent Mode v2: default `denied` for analytics_storage/ad_storage; grant only after user accepts a minimal consent banner.
-- Banner: static `.astro`, tiny vanilla script, neo-brutalist style, choice stored in localStorage under `analytics-consent` (try/catch). Never give its buttons a `data-hint`: the mascot clicks what it hints at, and it must not accept consent for the visitor.
+- Banner: static `.astro`, tiny vanilla script, neo-brutalist style, choice stored in localStorage under `analytics-consent` (try/catch).
 - No ads features, no ad_user_data/ad_personalization, `anonymize_ip` default.
 - Custom events (later): CTA clicks, outbound links (GitHub/LinkedIn/Medium), project card opens.
 - Analytics must never block rendering or break when blocked by ad blockers.
@@ -59,7 +62,6 @@ Lives in `src/lib/analytics.ts` (the on/off decision) + `src/components/analytic
 ### Tokens (`src/styles/global.css`)
 ```css
 @import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   --background: oklch(0.982 0.022 89.8);        /* cream */
@@ -82,33 +84,17 @@ Lives in `src/lib/analytics.ts` (the on/off decision) + `src/components/analytic
   --input: oklch(0 0 0);
   --ring: oklch(0.495 0.285 269.1);
 
-  /* Mascot (Three.js reads these at runtime) */
-  --mascot-case: oklch(0.912 0.026 92.4);       /* box head, ears, paws, legs */
-  --mascot-body: oklch(1 0 0);                  /* hoodie */
-  --mascot-screen: oklch(0 0 0);                /* face screen */
+  /* Site assistant orb (Three.js reads these at runtime). The only place glow and gradients are allowed. */
+  --assistant-a: oklch(0.74 0.16 225);          /* cyan */
+  --assistant-b: oklch(0.56 0.26 285);          /* violet */
+  --assistant-c: oklch(0.72 0.21 340);          /* pink */
+  --assistant-glow: oklch(0.97 0.03 230);       /* rim light */
 
   --radius: 0rem;
   --border-width: 4px;
   --border-width-sm: 2px;
   --shadow-offset: 6px;
   --shadow-offset-sm: 3px;
-}
-
-.dark {
-  --background: oklch(0.17 0.008 90);
-  --foreground: oklch(0.982 0.022 89.8);
-  --card: oklch(0.22 0.01 90);
-  --card-foreground: oklch(0.982 0.022 89.8);
-  --popover: oklch(0.22 0.01 90);
-  --popover-foreground: oklch(0.982 0.022 89.8);
-  --muted: oklch(0.3 0.012 90);
-  --muted-foreground: oklch(0.84 0.02 90);
-  --border: oklch(0.982 0.022 89.8);
-  --input: oklch(0.982 0.022 89.8);
-  --ring: oklch(0.901 0.240 129.4);
-  --mascot-case: oklch(0.86 0.02 90);
-  --mascot-body: oklch(0.96 0.01 90);
-  /* primary/secondary/accent unchanged: brand colors stay constant */
 }
 
 @theme inline {
@@ -143,6 +129,8 @@ Lives in `src/lib/analytics.ts` (the on/off decision) + `src/components/analytic
   --font-sans: "Space Grotesk Variable", system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
   --font-hand: "Caveat", cursive;
+
+  --animate-blink: blink 1s steps(1) infinite; /* + @keyframes blink */
 }
 ```
 
@@ -150,13 +138,7 @@ Lives in `src/lib/analytics.ts` (the on/off decision) + `src/components/analytic
 - Card: `bg-card text-card-foreground border-(length:--border-width) border-border shadow-brutal`
 - Button primary: `bg-primary text-primary-foreground shadow-brutal-sm active:translate-x-[3px] active:translate-y-[3px] active:shadow-none`
 - Focus: `focus-visible:outline-(length:--border-width-sm) focus-visible:outline-ring`
-- Shadows always derive from `--border` → flip automatically in dark mode.
-
-### 3D colors
-- Read colors from CSS variables at runtime, never hardcode in JS:
-  `getComputedStyle(document.documentElement).getPropertyValue('--primary')`
-- Convert with `new THREE.Color(value)` (supports `oklch()` via CSS parsing; otherwise resolve through a hidden element's computed `color`).
-- Re-read on theme change (observe `class` on `<html>`).
+- Shadows always derive from `--border`.
 
 ### Other rules (unchanged)
 - Radius 0, borders 2px/4px only, hard shadows no blur.
@@ -164,14 +146,11 @@ Lives in `src/lib/analytics.ts` (the on/off decision) + `src/components/analytic
 - Motion 80–300ms, sharp easing. Fluid type with `clamp()`.
 - Visible focus ring, WCAG AA contrast.
 
-## 3D rules
-- The only 3D on the site is the mascot: a cat with a box head whose front is a pixel screen face (`src/data/mascot.ts`).
-- Look flat: `MeshBasicMaterial`, solid token colors (`--mascot-*`, `--primary`, `--border`), ink side faces, outlines as inverted hulls, a hard offset shadow copy.
-- No bloom, blur, gradients, PBR, or organic models. Geometric primitives (boxes) only.
-- Orthographic front camera in CSS-pixel units (zoom 1).
-- Perf: `dpr={[1, 1.5]}`, desktop only, loaded when the browser is idle; never the LCP element.
-- `prefers-reduced-motion`: no idle motion, wandering, fish, scratching, flashlight or grab game.
-- No WebGL or mobile: no mascot (it's decorative; nothing to fall back to).
+## Assistant rules
+- The orb and its console are the one place that does NOT follow neo-brutalism: generic "AI" look on purpose (noise-displaced sphere, flowing bands, fresnel rim, orbit ring, glow). Glow and gradients are allowed there only. Its colors are the site's brand colors: `--assistant-a/b/c/glow` point at `--accent`/`--secondary`/`--primary`/`--card`, so a rebrand recolors it; the orb resolves them at runtime through a 1×1 canvas (THREE.Color can't parse OKLCH).
+- The console and the clue callout are light "liquid glass" with NO blur, after Apple's material and Chris Feijoo's "Liquid Glass in the Browser": `liquid-glass` is the clear frame, `liquid-sheet` the dimming layer that ALL text sits on, `liquid-drop` the small surfaces (utilities in `global.css`). `lens.ts` draws, per element size and corner radius, a convex-squircle bezel refracted by Snell's law (n = 1.5) as a `feDisplacementMap` used through `backdrop-filter: url()` (Chromium only; elsewhere clear glass), plus a specular rim map lit from the top-left (every browser, via `--liquid-spec`); it redraws on resize. Every glass token is mixed from the site palette (`--background`, `--card`, `--foreground`, `--muted-foreground`): the sheet is the page's cream, never brighter than the page, and the visitor bubble and send button are the CTA yellow (`--primary` / `--primary-foreground`). Legibility rests on the sheet: check text against black and against the lightest page colors before lowering `--assistant-sheet` (now ≥ 5.5:1 everywhere).
+- The orb loops on purpose (the one ambient animation on the site); everything else follows the 80–300ms rule. Reduced motion: one still frame, redrawn only on mood changes; the global rule stops the CSS motion and typing is skipped. Paused while the tab is hidden.
+- Perf: dpr ≤ 2, `powerPreference: 'low-power'`, loaded on idle (never on the critical path, never the LCP element).
 
 ## SEO & GEO
 - Per page: title, description, canonical, Open Graph + Twitter card (OG image 1200×630).
