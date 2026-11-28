@@ -1,0 +1,27 @@
+# LoRA fine-tune of Qwen2.5 0.5B Instruct on Apple Silicon (mlx-lm). Paths are relative to training/.
+model: Qwen/Qwen2.5-0.5B-Instruct
+train: true
+data: out/data
+adapter_path: out/adapters
+fine_tune_type: lora
+# Learn the answers only, not to reproduce the system prompt and questions.
+mask_prompt: true
+num_layers: 24
+lora_parameters:
+  rank: 16
+  scale: 20.0
+  dropout: 0.05
+# 16 GB of unified memory: one sequence at a time (the system prompt alone is ~1k tokens and Qwen's
+# vocabulary is 151k), four accumulated per update, with gradient checkpointing.
+batch_size: 1
+grad_accumulation_steps: 4
+grad_checkpoint: true
+iters: 2400
+# mlx-lm's `scale` multiplies the LoRA output directly. With 1e-4 the run diverged (val loss 2.10 →
+# 7.13, every answer "!."), so this is mlx-lm's default 1e-5. Not re-run yet at this value.
+learning_rate: 1.0e-5
+max_seq_length: 2048
+steps_per_report: 100
+steps_per_eval: 400
+save_every: 800
+seed: 0

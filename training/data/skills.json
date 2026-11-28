@@ -1,0 +1,30 @@
+{
+  "_": "\"Do you know X?\" in many forms. `listed`: on the site (build_dataset.py checks each name is in facts.json); answers say only what the facts say, never \"in production\". `notListed`: not on the site (checked to be absent); the model must not claim them. Kubernetes/k8s, GCP and DynamoDB are left out on purpose: eval.json asks about them.",
+  "questions": {
+    "en": ["Do you know {t}?", "Have you used {t} in production?", "Any experience with {t}?", "Do you work with {t}?"],
+    "id": ["Kamu bisa {t}?", "Pernah pakai {t} di production?", "Ada pengalaman dengan {t}?", "Kamu kerja pakai {t}?"]
+  },
+  "listed": {
+    "PostgreSQL": {
+      "en": "Yes. PostgreSQL is my main database: I built the exam seat booking on FOR UPDATE SKIP LOCKED and the graduation worker on a Postgres job queue.",
+      "id": "Ya. PostgreSQL adalah database utama saya: saya membangun booking kursi ujian di atas FOR UPDATE SKIP LOCKED dan worker kelulusan di atas job queue Postgres."
+    },
+    "Redis": {
+      "en": "Yes, Redis is in my toolbox, next to PostgreSQL.",
+      "id": "Ya, Redis ada di toolbox saya, di samping PostgreSQL."
+    },
+    "Docker": {
+      "en": "Yes, Docker is in my toolbox, with Linux and CI/CD.",
+      "id": "Ya, Docker ada di toolbox saya, bersama Linux dan CI/CD."
+    },
+    "Linux": {
+      "en": "Yes, Linux is in my toolbox, with Docker and CI/CD.",
+      "id": "Ya, Linux ada di toolbox saya, bersama Docker dan CI/CD."
+    }
+  },
+  "notListed": ["Kafka", "RabbitMQ", "MongoDB", "Terraform", "Java", "Spring Boot", "React", "Elasticsearch", "Helm"],
+  "notListedAnswer": {
+    "en": "{t} isn't on this site, so I won't claim it. What's listed: Go, NestJS, PostgreSQL, Redis, Docker, Linux and CI/CD. For anything else, email me at prb.romando@gmail.com.",
+    "id": "{t} tidak tercantum di situs ini, jadi saya tidak akan mengklaimnya. Yang tercantum: Go, NestJS, PostgreSQL, Redis, Docker, Linux, dan CI/CD. Untuk yang lain, kirim email ke prb.romando@gmail.com."
+  }
+}

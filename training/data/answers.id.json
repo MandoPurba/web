@@ -1,0 +1,63 @@
+{
+  "_": "Indonesian translations of each topic's answer. `source` is the English answer at translation time: build_dataset.py stops when it no longer matches /assistant/facts.json, so a changed fact can't ship with a stale translation.",
+  "hello": {
+    "source": "Hi. Ask about my work, my stack, side projects, or how to reach me.",
+    "answer": "Halo. Tanyakan soal pekerjaan saya, stack, side project, atau cara menghubungi saya."
+  },
+  "about": {
+    "source": "I'm Romando Purba, a Backend Developer in Pamulang, South Tangerang, Indonesia, working with Go, NestJS, and PostgreSQL. By day I'm a Backend Developer at the Directorate of Digital Technology (DTD), Universitas Terbuka.",
+    "answer": "Saya Romando Purba, Backend Developer di Pamulang, Tangerang Selatan, Indonesia, yang bekerja dengan Go, NestJS, dan PostgreSQL. Sehari-hari saya Backend Developer di Directorate of Digital Technology (DTD), Universitas Terbuka."
+  },
+  "job": {
+    "source": "Backend Developer at the Directorate of Digital Technology (DTD), Universitas Terbuka, Nov 2022 to Now. My first backend job, and where most of my opinions came from. The platform serves 800K+ students.",
+    "answer": "Backend Developer di Directorate of Digital Technology (DTD), Universitas Terbuka, sejak Nov 2022 sampai sekarang. Ini pekerjaan backend pertama saya, dan dari sinilah sebagian besar pendapat saya terbentuk. Platformnya melayani 800K+ mahasiswa."
+  },
+  "exam-seat-booking": {
+    "source": "I designed concurrency-safe seat claiming. Thousands of students hit the same exam sessions at once. I used Postgres FOR UPDATE SKIP LOCKED so claims skip each other instead of queueing on one row, and gave each claim a 2-hour hold that expires on its own. Scale: 857K+ registrations.",
+    "answer": "Saya merancang pengambilan kursi yang aman terhadap konkurensi. Ribuan mahasiswa mengakses sesi ujian yang sama secara bersamaan. Saya memakai Postgres FOR UPDATE SKIP LOCKED supaya klaim saling melewati alih-alih mengantre di satu baris, dan setiap klaim diberi hold 2 jam yang kedaluwarsa dengan sendirinya. Skala: 857K+ registrasi."
+  },
+  "graduation-screening-worker": {
+    "source": "I wrote a Go worker on a Postgres job queue. Jobs are leased, so if a worker dies its job goes back on the queue. Failures retry with backoff instead of hammering the database. Scale: Thousands of students per study program, every graduation period.",
+    "answer": "Saya menulis worker Go di atas job queue Postgres. Job di-lease, jadi kalau worker mati, job-nya kembali ke antrean. Kegagalan di-retry dengan backoff alih-alih membebani database. Skala: ribuan mahasiswa per program studi, setiap periode kelulusan."
+  },
+  "side": {
+    "source": "Real-time sync with LISTEN/NOTIFY. I wanted to see how far Postgres alone gets you for real-time database sync. A Rust listener picks up NOTIFY events and pushes changes out. A REST API in Actix Web. I picked up Rust by building a plain REST API with Actix Web: routing, extractors, error handling, and a lot of reading compiler messages.",
+    "answer": "Real-time sync dengan LISTEN/NOTIFY: saya ingin melihat seberapa jauh Postgres saja bisa dipakai untuk sinkronisasi database real-time. Listener Rust menangkap event NOTIFY lalu meneruskan perubahannya. REST API dengan Actix Web: saya belajar Rust dengan membangun REST API sederhana memakai Actix Web, mulai dari routing, extractor, error handling, sampai banyak membaca pesan compiler."
+  },
+  "built": {
+    "source": "I built the exam seat booking flow on PostgreSQL SKIP LOCKED with 2-hour holds. It handled 857K+ registrations. I wrote the graduation screening worker in Go: leased jobs on a Postgres queue, retries with backoff. I maintain backend services for MyUT, the student portal used by 800K+ students. I moved legacy Laravel services to NestJS and Go within my first year, one piece at a time.",
+    "answer": "Saya membangun alur booking kursi ujian di atas PostgreSQL SKIP LOCKED dengan hold 2 jam; sistem ini menangani 857K+ registrasi. Saya menulis worker screening kelulusan dalam Go: job di-lease di antrean Postgres, dengan retry dan backoff. Saya memelihara layanan backend untuk MyUT, portal mahasiswa yang dipakai 800K+ mahasiswa. Saya memindahkan layanan Laravel lama ke NestJS dan Go dalam tahun pertama saya, sedikit demi sedikit."
+  },
+  "stack": {
+    "source": "Mostly Go, NestJS, PostgreSQL. Languages: Go, TypeScript, SQL, Rust. Backend: NestJS, Actix Web, REST. Async & jobs: Job queues, Leases, Retry + backoff, LISTEN/NOTIFY. Databases: PostgreSQL, Redis, SKIP LOCKED. DevOps: Docker, Linux, CI/CD.",
+    "answer": "Terutama Go, NestJS, PostgreSQL. Bahasa: Go, TypeScript, SQL, Rust. Backend: NestJS, Actix Web, REST. Async & job: job queue, lease, retry + backoff, LISTEN/NOTIFY. Database: PostgreSQL, Redis, SKIP LOCKED. DevOps: Docker, Linux, CI/CD."
+  },
+  "how": {
+    "source": "Postgres is usually enough. Before I add a broker or a cache, I check whether SKIP LOCKED, LISTEN/NOTIFY or one good index already solves it. Fewer moving parts. Every new service is something to deploy, watch and debug. I add one when the problem demands it, not before. Logs I can actually read. Structured, with request IDs, written for whoever is on call. Usually that's me. Idempotent by default. Retries will happen. Jobs and endpoints I write are safe to run twice.",
+    "answer": "Postgres biasanya sudah cukup: sebelum menambah broker atau cache, saya cek dulu apakah SKIP LOCKED, LISTEN/NOTIFY, atau satu index yang tepat sudah menyelesaikannya. Sesedikit mungkin bagian yang bergerak: setiap layanan baru harus di-deploy, dipantau, dan di-debug, jadi saya baru menambahnya kalau masalahnya memang menuntut. Log yang benar-benar bisa dibaca: terstruktur, dengan request ID, ditulis untuk siapa pun yang sedang on call, biasanya saya sendiri. Idempoten secara default: retry pasti terjadi, jadi job dan endpoint yang saya tulis aman dijalankan dua kali."
+  },
+  "now": {
+    "source": "As of Oct 2026. Learning: A Computer Science degree, distributed systems from first principles, and more Rust. Building: Small Rust + PostgreSQL experiments. Anything that lets me delete a dependency. Reading: The PostgreSQL docs. Again.",
+    "answer": "Per Oktober 2026. Belajar: kuliah Ilmu Komputer, distributed systems dari prinsip dasar, dan lebih banyak Rust. Membangun: eksperimen kecil Rust + PostgreSQL, apa pun yang membuat saya bisa menghapus satu dependency. Membaca: dokumentasi PostgreSQL. Lagi."
+  },
+  "education": {
+    "source": "I'm studying B.Sc. Computer Science at Universitas Cakrawala (Mar 2026 – 2030, expected). Before that: Multimedia at SMK Negeri 1 Raya (2020). Certification: Microsoft Certified: Azure AI Fundamentals.",
+    "answer": "Saya sedang kuliah B.Sc. Computer Science di Universitas Cakrawala (Mar 2026 – 2030, perkiraan lulus). Sebelumnya: Multimedia di SMK Negeri 1 Raya (2020). Sertifikasi: Microsoft Certified: Azure AI Fundamentals."
+  },
+  "location": {
+    "source": "Pamulang, South Tangerang, Indonesia (UTC+7).",
+    "answer": "Pamulang, Tangerang Selatan, Indonesia (UTC+7)."
+  },
+  "languages": {
+    "source": "I speak Indonesian and English.",
+    "answer": "Saya berbicara bahasa Indonesia dan bahasa Inggris."
+  },
+  "writing": {
+    "source": "I write things down on Medium so I don’t forget them. Every post is listed on the Writing page.",
+    "answer": "Saya menulis di Medium supaya tidak lupa. Semua tulisan saya ada di halaman Writing."
+  },
+  "contact": {
+    "source": "Write to me at prb.romando@gmail.com: roles, questions, or a second opinion on your schema. I'm also on GitHub and LinkedIn.",
+    "answer": "Kirim email ke prb.romando@gmail.com: soal lowongan, pertanyaan, atau minta pendapat kedua tentang schema Anda. Saya juga ada di GitHub dan LinkedIn."
+  }
+}

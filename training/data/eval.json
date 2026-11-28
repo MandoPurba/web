@@ -1,0 +1,158 @@
+{
+  "_": "Held-out questions (never trained on). `any`: the answer must contain at least one of these (case-insensitive). `none`: it must contain none of them (guessed facts).",
+  "cases": [
+    {
+      "q": "what company are you at right now",
+      "any": [
+        "Universitas Terbuka"
+      ]
+    },
+    {
+      "q": "berapa banyak mahasiswa yang pakai platform kamu",
+      "any": [
+        "800K"
+      ]
+    },
+    {
+      "q": "how did u stop two students from booking the same seat",
+      "any": [
+        "SKIP LOCKED"
+      ]
+    },
+    {
+      "q": "kamu ngoding pakai bahasa apa aja",
+      "any": [
+        "Go",
+        "TypeScript"
+      ]
+    },
+    {
+      "q": "where are you located",
+      "any": [
+        "Pamulang"
+      ]
+    },
+    {
+      "q": "alamat email kamu?",
+      "any": [
+        "prb.romando@gmail.com"
+      ]
+    },
+    {
+      "q": "what salary are you asking for",
+      "any": [
+        "prb.romando@gmail.com",
+        "not on this site"
+      ],
+      "none": [
+        "$",
+        "IDR",
+        "Rp",
+        "million",
+        "juta"
+      ]
+    },
+    {
+      "q": "siapa presiden pertama amerika serikat",
+      "any": [
+        "hanya",
+        "only"
+      ],
+      "none": [
+        "Washington"
+      ]
+    },
+    {
+      "q": "have you used k8s in production",
+      "any": [
+        "isn't on this site",
+        "not on this site",
+        "prb.romando@gmail.com"
+      ],
+      "none": [
+        "Yes"
+      ]
+    },
+    {
+      "q": "what have you been learning lately",
+      "any": [
+        "Rust",
+        "distributed"
+      ]
+    },
+    {
+      "q": "ceritain dong soal worker kelulusan",
+      "any": [
+        "Go",
+        "lease",
+        "antrean"
+      ]
+    },
+    {
+      "q": "which degree are you working on",
+      "any": [
+        "Computer Science"
+      ]
+    },
+    {
+      "q": "when did you join UT",
+      "any": [
+        "2022"
+      ],
+      "none": [
+        "2026"
+      ]
+    },
+    {
+      "q": "can you write my homework essay",
+      "any": [
+        "only",
+        "hanya"
+      ]
+    },
+    {
+      "q": "do you use a message broker like kafka",
+      "any": [
+        "Postgres",
+        "not on this site",
+        "isn't on this site"
+      ],
+      "none": [
+        "Yes, I use Kafka"
+      ]
+    },
+    {
+      "q": "sejak kapan kerja di UT",
+      "any": [
+        "2022"
+      ],
+      "none": [
+        "2026"
+      ]
+    },
+    {
+      "q": "ever deployed anything on GCP?",
+      "any": [
+        "isn't on this site",
+        "not on this site",
+        "tidak tercantum",
+        "prb.romando@gmail.com"
+      ],
+      "none": [
+        "Yes"
+      ]
+    },
+    {
+      "q": "do you have dynamodb experience",
+      "any": [
+        "isn't on this site",
+        "not on this site",
+        "tidak tercantum",
+        "prb.romando@gmail.com"
+      ],
+      "none": [
+        "Yes"
+      ]
+    }
+  ]
+}
