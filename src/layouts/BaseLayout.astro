@@ -2,10 +2,9 @@
 import type { Thing } from 'schema-dts';
 import SEO from '@/components/seo/SEO.astro';
 import JsonLd from '@/components/seo/JsonLd.astro';
-import ThemeToggle from '@/components/ui/ThemeToggle.astro';
 import Analytics from '@/components/analytics/Analytics.astro';
 import ConsentBanner from '@/components/analytics/ConsentBanner.astro';
-import MascotIsland from '@/components/mascot/MascotIsland';
+import Assistant from '@/components/assistant/Assistant.astro';
 import { site } from '@/config/site';
 import spaceGroteskWoff2 from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
 import '@/styles/global.css';
@@ -30,18 +29,7 @@ const { lang = site.locale, jsonLd, ...seo } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <script is:inline>
-      (() => {
-        let theme = null;
-        try {
-          theme = localStorage.getItem('theme');
-        } catch {}
-        const dark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-        document.documentElement.classList.toggle('dark', dark);
-      })();
-    </script>
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content={site.themeColor.light} />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content={site.themeColor.dark} />
+    <meta name="theme-color" content={site.themeColor} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -63,9 +51,8 @@ const { lang = site.locale, jsonLd, ...seo } = Astro.props;
       <slot />
     </main>
     <slot name="footer" />
-    <ThemeToggle />
     <ConsentBanner />
-    <MascotIsland client:media="(min-width: 48rem)" />
+    <Assistant />
     <script>
       import '@/scripts/motion';
     </script>

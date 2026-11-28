@@ -54,11 +54,8 @@ export const site = {
   updatedAt: '2026-10-20',
   /** 1200×630, same look as the hero. */
   defaultOgImage: '/og-default.png',
-  // Mirrors --background (light/dark) in global.css; <meta name="theme-color"> can't read CSS variables.
-  themeColor: {
-    light: 'oklch(0.982 0.022 89.8)',
-    dark: 'oklch(0.17 0.008 90)',
-  },
+  // Mirrors --background in global.css; <meta name="theme-color"> can't read CSS variables.
+  themeColor: 'oklch(0.982 0.022 89.8)',
   locale: 'en',
   alternateLocale: 'id',
 } as const;

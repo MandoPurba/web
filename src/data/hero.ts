@@ -20,8 +20,6 @@ export const hero = {
     flip: 'Flip the photo',
     /** What the mascot says when you hover the photo for a while. */
     hint: 'psst. click it: there’s another side of me.',
-    /** Said if the cursor stays on the photo. It never flips it for you: you have to be curious enough. */
-    hintMore: ['the back has something the front doesn’t.', 'nope, not flipping it for you. go on, see for yourself.'],
     sticker: `hi, I'm ${site.name.split(' ')[0]}`,
     tag: `${site.location.timezone} · ${site.location.locality.split(',')[0]}`,
   },

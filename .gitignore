@@ -22,3 +22,8 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# assistant model training
+training/out/
+training/.cache/
+training/.venv/

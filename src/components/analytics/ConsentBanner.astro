@@ -2,8 +2,6 @@
 /**
  * Minimal consent banner: static markup, hidden until a tiny inline script finds no stored choice.
  * Fixed-position so it can never shift layout (CLS), and only rendered when analytics is on.
- * No `data-hint` anywhere: the mascot pokes buttons it is given hints for, and it must never
- * accept consent on the visitor's behalf.
  */
 import { analyticsEnabled, consent, consentKey } from '@/lib/analytics';
 ---
