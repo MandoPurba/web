@@ -1,6 +1,7 @@
 ---
 import Badge from '@/components/ui/Badge.astro';
 import { articleNotes } from '@/data/articles';
+import { sideProjects } from '@/data/side-projects';
 import { formatMonth, type Article } from '@/lib/articles';
 import { toneClasses } from '@/lib/tones';
 
@@ -17,6 +18,8 @@ const note = articleNotes[article.id];
 const kicker = note?.kicker ?? tags.slice(0, 2).join(' × ');
 const word = note?.word ?? tags[0]?.replace(/-/g, ' ') ?? 'Note';
 const Heading = `h${headingLevel}` as const;
+/** The article's code: its own note, else the side project it writes up. None = no Code link. */
+const repo = note?.repo ?? sideProjects.find((project) => project.articleId === article.id)?.repo ?? null;
 ---
 
 <article
@@ -51,9 +54,19 @@ const Heading = `h${headingLevel}` as const;
         ))
       }
     </ul>
-    <a href={url} target="_blank" rel="noopener" data-hint="the full post, on Medium" class="link-wipe mt-auto self-start text-sm font-bold tracking-[0.06em] uppercase">
-      Read on Medium <span aria-hidden="true">→</span>
-      <span class="sr-only">: {title} (opens in a new tab)</span>
-    </a>
+    <div class="mt-auto flex flex-wrap gap-6 text-sm font-bold tracking-[0.06em] uppercase">
+      <a href={url} target="_blank" rel="noopener" data-hint="the full post, on Medium" class="link-wipe">
+        Read on Medium <span aria-hidden="true">→</span>
+        <span class="sr-only">: {title} (opens in a new tab)</span>
+      </a>
+      {
+        repo && (
+          <a href={repo} target="_blank" rel="noopener" class="link-wipe">
+            Code <span aria-hidden="true">↗</span>
+            <span class="sr-only">: {title} (opens on GitHub in a new tab)</span>
+          </a>
+        )
+      }
+    </div>
   </div>
 </article>

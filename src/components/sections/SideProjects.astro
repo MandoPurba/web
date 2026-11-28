@@ -47,7 +47,7 @@ const card =
                   ))}
                 </ul>
                 <div class="mt-auto flex flex-wrap gap-6 border-t-(length:--border-width-sm) border-border pt-4 text-sm font-bold tracking-[0.06em] uppercase">
-                  <a href={url ?? '#writing'} class="link-wipe" {...(url && { target: '_blank', rel: 'noopener' })}>
+                  <a href={url ?? '/writing'} class="link-wipe" {...(url && { target: '_blank', rel: 'noopener' })}>
                     Read the write-up <span aria-hidden="true">→</span>
                     <span class="sr-only">: {project.title}{url && ' (opens on Medium in a new tab)'}</span>
                   </a>

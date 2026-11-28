@@ -144,7 +144,7 @@ export function chatTopics(projects: Project[]): ChatTopic[] {
       label: 'Contact',
       question: 'How can I reach you?',
       keywords: ['contact', 'reach', 'email', 'mail', 'hire', 'hiring', 'talk', 'linkedin', 'github', 'message', 'kontak', 'hubungi', 'rekrut'],
-      answer: `Write to me at ${site.email}: roles, questions, or a second opinion on your schema. I'm also on GitHub and LinkedIn.`,
+      answer: `Write to me at ${site.email}: roles, questions, or a second opinion on your design. I'm also on GitHub and LinkedIn.`,
       links: [email, ...social('GitHub'), ...social('LinkedIn')],
     },
   ];

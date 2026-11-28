@@ -7,6 +7,8 @@ export interface ArticleNote {
   word: string;
   blurb: string;
   tags: string[];
+  /** The article's public code, when it isn't already on the side project it writes up. */
+  repo?: string;
 }
 
 export const articleNotes: Record<string, ArticleNote> = {

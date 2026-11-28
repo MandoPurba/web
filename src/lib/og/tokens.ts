@@ -61,6 +61,8 @@ export const palette = {
   cardForeground: color('card-foreground'),
   primary: color('primary'),
   primaryForeground: color('primary-foreground'),
+  secondary: color('secondary'),
+  secondaryForeground: color('secondary-foreground'),
   accent: color('accent'),
   accentForeground: color('accent-foreground'),
   mutedForeground: color('muted-foreground'),
