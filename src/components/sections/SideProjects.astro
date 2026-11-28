@@ -51,12 +51,10 @@ const card =
                     Read the write-up <span aria-hidden="true">→</span>
                     <span class="sr-only">: {project.title}{url && ' (opens on Medium in a new tab)'}</span>
                   </a>
-                  {project.repo ? (
+                  {project.repo && (
                     <a href={project.repo} class="link-wipe">
                       Code <span aria-hidden="true">↗</span>
                     </a>
-                  ) : (
-                    <span class="text-muted-foreground">Code: TODO</span>
                   )}
                 </div>
               </div>

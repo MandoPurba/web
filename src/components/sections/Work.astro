@@ -61,7 +61,13 @@ const initial = views[0];
                 {Artifact && <Artifact class="border-b-(length:--border-width) border-border md:hidden" />}
                 <div class="flex flex-col gap-4 p-6">
                   <h3 class="text-[clamp(1.625rem,2.8vw,2.125rem)] leading-[1.05] font-bold tracking-[-0.03em] text-pretty">
-                    {teaser.headline}
+                    {/* The title opens the case study too: people click it before they find the link below. */}
+                    <a
+                      href={`/work/${id}`}
+                      class="decoration-(length:--border-width-sm) underline-offset-4 hover:underline focus-visible:outline-(length:--border-width-sm) focus-visible:outline-ring"
+                    >
+                      {teaser.headline}
+                    </a>
                   </h3>
                   <p class="text-lg leading-normal text-pretty">
                     <Rich text={teaser.body} />
