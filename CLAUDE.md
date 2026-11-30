@@ -52,7 +52,7 @@ bunx astro check
 Lives in `src/lib/analytics.ts` (the on/off decision) + `src/components/analytics/{Analytics,ConsentBanner}.astro`, mounted in `BaseLayout`.
 - Google Analytics 4, measurement ID from env `PUBLIC_GA_ID`. Never hardcode.
 - Load ONLY when `import.meta.env.PROD` and `PUBLIC_GA_ID` is a valid `G-…` ID. Never in dev/preview: the Partytown integration itself is only added in `astro.config.mjs` when that is true (keep the two checks in sync), and the snippet configures nothing on a localhost host, so `bun run preview` sends no hits.
-- Load via Partytown (`@astrojs/partytown`, `type="text/partytown"`) → off main thread, must not affect LCP/INP. `forward: ['dataLayer.push']` is what lets the consent grant reach gtag inside the worker.
+- Load via Partytown (`@astrojs/partytown`, `type="text/partytown"`) → off main thread, must not affect LCP/INP. `forward: ['gtag']` (with `window.gtag` defined in the worker snippet) is what lets the banner's `gtag('consent', 'update', …)` reach gtag inside the worker; a raw `dataLayer.push([...])` is ignored by gtag.js.
 - Consent Mode v2: default `denied` for analytics_storage/ad_storage; grant only after user accepts a minimal consent banner.
 - Banner: static `.astro`, tiny vanilla script, neo-brutalist style, choice stored in localStorage under `analytics-consent` (try/catch).
 - No ads features, no ad_user_data/ad_personalization, `anonymize_ip` default.

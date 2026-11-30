@@ -45,11 +45,9 @@ import { analyticsEnabled, consent, consentKey } from '@/lib/analytics';
               return null;
             }
           };
-          // Forwarded into the Partytown worker by `forward: ['dataLayer.push']`.
-          const grant = () => {
-            window.dataLayer = window.dataLayer || [];
-            window.dataLayer.push(['consent', 'update', { analytics_storage: 'granted' }]);
-          };
+          // Runs gtag inside the Partytown worker (`forward: ['gtag']`). A raw dataLayer.push of an
+          // array would be ignored: gtag.js only reads the `arguments` objects gtag() pushes.
+          const grant = () => window.gtag?.('consent', 'update', { analytics_storage: 'granted' });
           const stored = read();
           if (stored === 'granted') return grant();
           if (stored === 'denied') return;
@@ -60,7 +58,11 @@ import { analyticsEnabled, consent, consentKey } from '@/lib/analytics';
             try {
               localStorage.setItem(consentKey, action === 'accept' ? 'granted' : 'denied');
             } catch {}
-            if (action === 'accept') grant();
+            // The landing page's page_view already went out without consent; count it now.
+            if (action === 'accept') {
+              grant();
+              window.gtag?.('event', 'page_view');
+            }
             banner.hidden = true;
           });
         })();
