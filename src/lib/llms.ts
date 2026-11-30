@@ -70,7 +70,11 @@ export function projectMarkdown(project: Project, siteUrl: URL, depth = 1): stri
   ].join('\n\n');
 }
 
-const links = () => [
+/** Canonical address + content date, so answers can cite the site and judge freshness. */
+const source = (siteUrl: URL) => `Website: ${new URL('/', siteUrl).href}\nLast updated: ${site.updatedAt}`;
+
+const links = (siteUrl: URL) => [
+  `- [Writing](${new URL('/writing', siteUrl).href})`,
   ...socialLinks.flatMap(({ label, url }) => (url ? [`- [${label}](${url})`] : [])),
   `- [Email](mailto:${site.email})`,
 ];
@@ -80,10 +84,11 @@ export function llmsTxt(projects: Project[], articles: Article[], siteUrl: URL):
   return [
     `# ${site.name}`,
     `> ${tldr}`,
+    source(siteUrl),
     `## About\n\n${aboutBullets().map((b) => `- ${b}`).join('\n')}`,
     `## Work\n\n${projects.map((p) => `- [${p.data.title}](${new URL(`/work/${p.id}.md`, siteUrl).href}): ${p.data.summary}`).join('\n')}`,
     `## Writing\n\n${articles.length > 0 ? articles.map((a) => `- [${a.data.title}](${a.data.url}): ${formatDate(a.data.publishedAt)}`).join('\n') : '- Articles coming soon.'}`,
-    `## Links\n\n${links().join('\n')}`,
+    `## Links\n\n${links(siteUrl).join('\n')}`,
     `## Optional\n\n- [Full text](${new URL('/llms-full.txt', siteUrl).href}): bio, experience, skills, education and every case study.`,
   ].join('\n\n') + '\n';
 }
@@ -100,6 +105,7 @@ export function llmsFullTxt(projects: Project[], articles: Article[], siteUrl: U
   return [
     `# ${site.name}`,
     `> ${tldr}`,
+    source(siteUrl),
     `${hero.lede}`,
     `## About\n\n${aboutBullets().map((b) => `- ${b}`).join('\n')}`,
     `## Experience\n\n${job.join('\n\n')}`,
@@ -108,6 +114,6 @@ export function llmsFullTxt(projects: Project[], articles: Article[], siteUrl: U
     `## Certifications\n\n${credentials.map((c) => `- ${c.name} (${c.issuer})`).join('\n')}`,
     `## Case studies\n\n${projects.map((p) => projectMarkdown(p, siteUrl, 3)).join('\n\n---\n\n')}`,
     `## Writing\n\n${articles.length > 0 ? articles.map((a) => `- ${a.data.title} (${formatDate(a.data.publishedAt)}): ${a.data.url}`).join('\n') : '- Articles coming soon.'}`,
-    `## Links\n\n${links().join('\n')}`,
+    `## Links\n\n${links(siteUrl).join('\n')}`,
   ].join('\n\n') + '\n';
 }
