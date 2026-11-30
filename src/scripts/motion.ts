@@ -104,25 +104,33 @@ function intro() {
   );
 }
 
-/** Headings wipe in behind a yellow block, labels type out, grids stagger up. */
+/**
+ * Headings wipe in behind a yellow block, labels type out, grids stagger up.
+ * Each replays whenever it scrolls back into view, from below or from above.
+ */
 function reveals() {
   const hidden = 'inset(0% 100% 0% 0%)';
   const shown = 'inset(0% 0% 0% 0%)';
-  const jobs: { el: HTMLElement; prep: () => void; clear: () => void; play: () => void }[] = [];
+  const jobs: { el: HTMLElement; prep: () => void; clear: () => void; play: (back: boolean) => gsap.core.Animation }[] = [];
 
   for (const el of $$('[data-wipe]')) {
     const text = el.querySelector<HTMLElement>('[data-wipe-text]');
     if (!text) continue;
+    // The block of the wipe in flight, removed if the heading leaves the screen mid-wipe.
+    let active: HTMLElement | undefined;
     jobs.push({
       el,
-      prep: () => gsap.set(text, { clipPath: hidden }),
+      prep: () => {
+        active?.remove();
+        gsap.set(text, { clipPath: hidden });
+      },
       clear: () => gsap.set(text, { clearProps: 'clipPath' }),
       play: () => {
-        const block = document.createElement('span');
+        const block = (active = document.createElement('span'));
         block.setAttribute('aria-hidden', 'true');
         block.className = 'pointer-events-none absolute inset-y-0 -inset-x-[0.06em] border-(length:--border-width) border-border bg-primary';
         el.append(block);
-        gsap
+        return gsap
           .timeline({ onComplete: () => block.remove() })
           .fromTo(block, { scaleX: 0, transformOrigin: 'left center' }, { scaleX: 1, duration: 0.35, ease: OUT })
           .set(text, { clearProps: 'clipPath' })
@@ -148,8 +156,13 @@ function reveals() {
       el,
       prep: () => gsap.set(children, { opacity: 0 }),
       clear: () => gsap.set(children, { clearProps: 'opacity' }),
-      play: () =>
-        gsap.fromTo(children, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.06, ease: SOFT, clearProps: 'transform,opacity' }),
+      // Scrolling back up, items drop in from above, last (nearest the viewport) first.
+      play: (back) =>
+        gsap.fromTo(
+          children,
+          { y: back ? -40 : 40, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.6, stagger: { each: 0.06, from: back ? 'end' : 'start' }, ease: SOFT, clearProps: 'transform,opacity' },
+        ),
     });
   }
 
@@ -158,10 +171,23 @@ function reveals() {
   addEventListener('beforeprint', revealAll);
 
   for (const job of jobs) {
-    // Already scrolled past (e.g. deep link): leave it visible.
-    if (job.el.getBoundingClientRect().bottom <= 0) continue;
-    job.prep();
-    ScrollTrigger.create({ trigger: job.el, start: 'top 92%', once: true, onEnter: job.play });
+    let playing: gsap.core.Animation | undefined;
+    let armed = false;
+    // Hide again only once fully off screen, so nothing blinks out in view.
+    const arm = () => {
+      playing?.kill();
+      job.prep();
+      armed = true;
+    };
+    // Plays once per visit: bobbing at the screen edge doesn't restart it.
+    const play = (back: boolean) => {
+      if (!armed) return;
+      armed = false;
+      playing = job.play(back);
+    };
+    arm();
+    ScrollTrigger.create({ trigger: job.el, start: 'top 92%', end: 'bottom 8%', onEnter: () => play(false), onEnterBack: () => play(true) });
+    ScrollTrigger.create({ trigger: job.el, start: 'top bottom', end: 'bottom top', onLeave: arm, onLeaveBack: arm });
   }
 }
 
