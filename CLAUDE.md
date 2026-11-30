@@ -175,6 +175,7 @@ First-person copy in `src/data/*` and project `teaser` frontmatter was approved 
 ## Owner facts (single source of truth for content)
 - Name: Romando Purba
 - Role: Backend Developer (Go, NestJS/TypeScript, PostgreSQL)
+- Presented as: Software Engineer (`site.role`: page titles, OG cards, RSS, the "I'm …" intro, JSON-LD occupation). The job title at Universitas Terbuka stays Backend Developer (`site.jobTitle`: experience, case-study role, JSON-LD `jobTitle`).
 - Location: Pamulang, South Tangerang, Indonesia
 - Email: prb.romando@gmail.com
 - Current: Backend Developer, Directorate of Digital Technology (DTD), Universitas Terbuka — Nov 2022–present

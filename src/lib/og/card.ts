@@ -149,7 +149,7 @@ export function renderOgImage({ kicker, title, metric, tags = [] }: OgCard): Pro
             ),
             row({ justifyContent: 'space-between', gap: 16 }, [
               row({ gap: 12, width: 'auto', flexShrink: 0 }, tags.slice(0, 3).map((tag) => chip(tag, palette.card, palette.cardForeground))),
-              mono(`${site.name} · ${site.jobTitle}`, { fontSize: 22, color: palette.mutedForeground }),
+              mono(`${site.name} · ${site.role}`, { fontSize: 22, color: palette.mutedForeground }),
             ]),
           ],
         ),

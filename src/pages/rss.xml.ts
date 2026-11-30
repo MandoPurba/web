@@ -21,7 +21,7 @@ export const GET: APIRoute = async (context) => {
     categories: ['Article', ...data.tags],
   }));
   return rss({
-    title: `${site.name} — ${site.jobTitle}`,
+    title: `${site.name} — ${site.role}`,
     description: site.description,
     site: context.site!,
     items: [...projects, ...articles].sort((a, b) => b.pubDate.getTime() - a.pubDate.getTime()),

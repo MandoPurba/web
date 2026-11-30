@@ -7,7 +7,7 @@ import { formatDate, type Article } from '@/lib/articles';
 import { formatPeriod, statusLabels, type Project } from '@/lib/projects';
 
 /** One-line, entity-rich self-introduction (also shown as the homepage TL;DR). */
-export const tldr = `I'm ${site.name}, a ${site.jobTitle} in ${site.location.locality}, ${site.location.countryName}, working with ${listOf(site.stack)}.`;
+export const tldr = `I'm ${site.name}, a ${site.role} in ${site.location.locality}, ${site.location.countryName}, working with ${listOf(site.stack)}.`;
 
 function listOf(items: readonly string[]) {
   return items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')}, and ${items.at(-1)}`;

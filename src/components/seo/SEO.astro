@@ -26,7 +26,7 @@ const {
 
 const siteUrl = Astro.site!;
 const isHome = Astro.url.pathname === '/';
-const fullTitle = isHome ? `${site.name} — ${site.jobTitle}` : `${title} · ${site.name}`;
+const fullTitle = isHome ? `${site.name} — ${site.role}` : `${title} · ${site.name}`;
 const canonicalUrl = absoluteUrl(canonical ?? Astro.url.pathname, siteUrl);
 const imageUrl = new URL(image, siteUrl).href;
 const robots = noindex || !isIndexable(siteUrl) ? 'noindex,nofollow' : 'index,follow';

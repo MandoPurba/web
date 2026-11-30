@@ -69,7 +69,7 @@ const person: Person = {
   })),
   hasOccupation: {
     '@type': 'Occupation',
-    name: site.jobTitle,
+    name: site.role,
     skills: [...site.knowsAbout].join(', '),
     occupationLocation: { '@type': 'Country', name: site.location.countryName },
   },
@@ -89,7 +89,7 @@ const profilePage: ProfilePage = {
   '@type': 'ProfilePage',
   '@id': `${siteUrl}#profilepage`,
   url: siteUrl,
-  name: `${site.name} — ${site.jobTitle}`,
+  name: `${site.name} — ${site.role}`,
   isPartOf: { '@id': websiteId },
   mainEntity: { '@id': personId },
   dateModified: site.updatedAt,
