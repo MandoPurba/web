@@ -173,7 +173,7 @@ First-person copy in `src/data/*` and project `teaser` frontmatter was approved 
 - Toolbox also includes SQL, PHP, Laravel, Actix Web, CI/CD.
 
 ## Owner facts (single source of truth for content)
-- Name: Romando Purba
+- Name: Romando Purba (also known as Romando Sigumonrong, Romando Purba Sigumonrong: `site.alternateNames`)
 - Role: Backend Developer (Go, NestJS/TypeScript, PostgreSQL)
 - Presented as: Software Engineer (`site.role`: page titles, OG cards, RSS, the "I'm …" intro, JSON-LD occupation). The job title at Universitas Terbuka stays Backend Developer (`site.jobTitle`: experience, case-study role, JSON-LD `jobTitle`).
 - Location: Pamulang, South Tangerang, Indonesia
