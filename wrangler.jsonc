@@ -1,0 +1,13 @@
+// Static-assets Worker: serves the Astro build in ./dist, no server code.
+// Without this file `wrangler deploy` runs its framework auto-config, which fails on this repo.
+{
+  "name": "my-portofolio-web",
+  "compatibility_date": "2026-06-01",
+  // Needs the romando.dev zone in this Cloudflare account; deploy creates the DNS record.
+  "routes": [{ "pattern": "romando.dev", "custom_domain": true }],
+  "assets": {
+    "directory": "./dist",
+    // Matches `trailingSlash: 'never'` in astro.config.mjs: /work/x serves work/x/index.html.
+    "html_handling": "drop-trailing-slash"
+  }
+}
