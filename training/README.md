@@ -1,12 +1,12 @@
 # RP-01: the site assistant's model
 
 Qwen2.5 0.5B Instruct, LoRA fine-tuned on this site's own facts, served for free from a Hugging Face
-Space and called through the Netlify Function `netlify/functions/assistant.mts`.
+Space and called through the site's `/api/assistant` endpoint (not built yet on Cloudflare, see step 4).
 
 ```
 src/data/*  ──bun run build──▶  dist/assistant/facts.json  (system prompt + fact sheet + topics)
                                    │                    │
-             build_dataset.py ◀────┘                    └────▶ Netlify Function (system prompt at runtime)
+             build_dataset.py ◀────┘                    └────▶ /api/assistant (system prompt at runtime)
                    │
         mlx_lm.lora (M-series Mac) ──▶ eval.py ──▶ fuse ──▶ GGUF ──▶ HF model repo ──▶ HF Space (llama.cpp)
 ```
@@ -59,9 +59,9 @@ uv run --with-requirements .cache/llama.cpp/requirements/requirements-convert_hf
    `space/README.md` to it. In its settings add
    - variables `LLAMA_ARG_HF_REPO=<user>/rp-01-gguf`, `LLAMA_ARG_HF_FILE=rp-01-q8_0.gguf`
    - secret `LLAMA_API_KEY=<long random string>`
-4. Hosting environment variables. The site moved from Netlify to a Cloudflare Worker that serves
-   static files only, so `netlify/functions/assistant.mts` must be ported to that Worker first;
-   then set these on it (`ASSISTANT_*` as Worker secrets, `PUBLIC_ASSISTANT_AI` as a build variable):
+4. Hosting environment variables. The site is a Cloudflare Worker that serves static files only, so
+   `/api/assistant` must be added to that Worker first (the old Netlify version is in git history:
+   `git show a598085:netlify/functions/assistant.mts`); then set these on it (`ASSISTANT_*` as Worker secrets, `PUBLIC_ASSISTANT_AI` as a build variable):
    - `ASSISTANT_URL=https://<user>-rp-01.hf.space`
    - `ASSISTANT_API_KEY=<the same random string>`
    - `PUBLIC_ASSISTANT_AI=on` (build-time: turns the model on in the console; off = scripted only)

@@ -9,5 +9,5 @@ pinned: false
 ---
 
 The site assistant for Romando Purba's portfolio: Qwen2.5 0.5B Instruct, LoRA fine-tuned on the
-site's own facts, served by llama.cpp. It is called only through the site's Netlify Function
+site's own facts, served by llama.cpp. It is called only through the site's own endpoint
 (`/api/assistant`), which adds the fact sheet and the API key.
