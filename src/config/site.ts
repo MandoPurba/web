@@ -3,9 +3,12 @@ const hasMedium = mediumUsername.trim() !== '' && mediumUsername !== 'TODO';
 
 export const site = {
   name: 'Romando Purba',
+  /** How I present myself: page titles, OG cards, RSS, the "I'm …" line. */
+  role: 'Software Engineer',
+  /** My actual job title at `worksFor`: experience, case-study role, JSON-LD `jobTitle`. */
   jobTitle: 'Backend Developer',
   description:
-    'Romando Purba is a backend developer building Go and NestJS services on PostgreSQL for a national university platform serving 800K+ students.',
+    'Romando Purba is a software engineer building Go and NestJS services on PostgreSQL for a national university platform serving 800K+ students.',
   location: {
     locality: 'Pamulang, South Tangerang',
     region: 'Banten',
