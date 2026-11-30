@@ -10,7 +10,8 @@ export const hero = {
   lede: "I like building the parts of software nobody sees: data that stays correct, systems that hold up under load, and code the next person can actually read.",
   primaryCta: { label: 'See what I built →', href: '#work', hint: 'the good stuff: systems I built at work' },
   secondaryCta: { label: 'Say hi', href: '#contact', hint: 'all the ways to reach me. I don’t bite.' },
-  note: '← start here',
+  /** Handwritten pointer to the primary CTA; the arrow (← beside it, ↑ under it on phones) is in the markup. */
+  note: 'start here',
   photo: {
     /** Flip card: two photos, `front.*` and `back.*` in src/assets/hero/ (4:5). */
     sides: [
