@@ -1,8 +1,13 @@
 const mediumUsername: string = 'romando.purba125';
 const hasMedium = mediumUsername.trim() !== '' && mediumUsername !== 'TODO';
+const fullName = 'Romando Purba Sigumonrong';
 
 export const site = {
   name: 'Romando Purba',
+  /** Shown in the footer. */
+  fullName,
+  /** Other names people search for me by (JSON-LD `alternateName`, llms.txt). */
+  alternateNames: ['Romando Sigumonrong', fullName],
   /** How I present myself: page titles, OG cards, RSS, the "I'm …" line. */
   role: 'Software Engineer',
   /** My actual job title at `worksFor`: experience, case-study role, JSON-LD `jobTitle`. */
@@ -50,7 +55,7 @@ export const site = {
   },
   /**
    * Portrait for JSON-LD `Person.image`, as an absolute path in /public (e.g. '/romando.jpg').
-   * null falls back to the hero photo (`src/assets/hero/front.*`), optimised at build time.
+   * null falls back to the hero's second photo (`src/assets/hero/back.*`), optimised at build time.
    */
   image: null as string | null,
   /** Bump when site content changes (no git history to read from). Shown as "Last updated". */

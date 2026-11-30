@@ -69,6 +69,41 @@ function flipCards() {
     card.addEventListener('click', () => card.setAttribute('aria-pressed', String(card.getAttribute('aria-pressed') !== 'true')));
 }
 
+/**
+ * Tab icon: the RP square presses into its shadow like the site's buttons, once after load and
+ * whenever the tab comes back into view. Frames are the SVG favicon with `#face` moved, as
+ * data URLs; the real file is put back after. Safari ignores favicon changes and shows it still.
+ */
+function favicon() {
+  const link = document.querySelector<HTMLLinkElement>('link[rel="icon"][type="image/svg+xml"]');
+  if (!link) return;
+  const href = link.href;
+  let source: Promise<string> | undefined;
+  let playing = false;
+  const press = async () => {
+    if (playing) return;
+    playing = true;
+    try {
+      source ??= fetch(href).then((response) => response.text());
+      const svg = await source;
+      const state = { offset: 0 };
+      const draw = () => {
+        const t = state.offset.toFixed(1);
+        link.href = `data:image/svg+xml,${encodeURIComponent(svg.replace('<g id="face">', `<g id="face" transform="translate(${t} ${t})">`))}`;
+      };
+      gsap
+        .timeline({ onUpdate: draw, onComplete: () => ((link.href = href), (playing = false)) })
+        .to(state, { offset: 40, duration: 0.12, ease: 'power2.in' })
+        .to(state, { offset: 0, duration: 0.3, ease: 'back.out(3)' }, '+=0.08');
+    } catch {
+      source = undefined;
+      playing = false;
+    }
+  };
+  gsap.delayedCall(1.2, press);
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && press());
+}
+
 /** Mobile menu: close after picking a link, reveal on open. */
 function menu() {
   const details = document.querySelector<HTMLDetailsElement>('[data-menu]');
@@ -240,6 +275,7 @@ if (!reduced) {
   intro();
   reveals();
   marquee();
+  favicon();
   cards();
   artifacts();
 }

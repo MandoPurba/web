@@ -20,6 +20,7 @@ export function aboutBullets(): string[] {
   const job = experience[0];
   const studying = education.find((e) => e.expected);
   return [
+    `Also known as ${site.alternateNames.join(', ')}.`,
     `${site.jobTitle} at the ${site.worksFor.department}, ${site.worksFor.name}${job ? ` (${job.period.label.replace('→', '–')})` : ''}.`,
     `Builds ${site.headline}`,
     `Main stack: ${listOf(site.stack)}; also ${[...site.knowsAbout].filter((k) => !site.stack.includes(k as never)).join(', ')}.`,

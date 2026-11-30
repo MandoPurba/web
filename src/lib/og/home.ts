@@ -7,8 +7,8 @@ import { palette } from './tokens';
 
 /**
  * The default share image (/og-default.png), drawn from the hero's own data so it can't fall
- * behind the page: label, the highlighted headline, name and role on the left; the hero photo
- * as a tilted print with its sticker and tag on the right.
+ * behind the page: label, the highlighted headline, name and role on the left; the hero's second
+ * photo (the real one; the page opens on the first) as a tilted print with its sticker and tag on the right.
  */
 
 // satori sizes the content box: padding and border go outside width/height (see card.ts).
@@ -31,10 +31,10 @@ const marks = {
   secondary: { background: palette.secondary, color: palette.secondaryForeground },
 } as const;
 
-/** The hero photo (src/assets/hero/front.*) as a data URL, or null when there is none yet. */
-function frontPhoto(): string | null {
+/** The hero's second photo (src/assets/hero/back.*) as a data URL, or null when there is none yet. */
+function backPhoto(): string | null {
   const dir = join(process.cwd(), 'src/assets/hero');
-  const file = readdirSync(dir).find((name) => /^front\.(jpe?g|png|webp)$/i.test(name));
+  const file = readdirSync(dir).find((name) => /^back\.(jpe?g|png|webp)$/i.test(name));
   if (!file) return null;
   const type = { '.png': 'image/png', '.webp': 'image/webp' }[extname(file).toLowerCase()] ?? 'image/jpeg';
   return `data:${type};base64,${readFileSync(join(dir, file)).toString('base64')}`;
@@ -62,8 +62,8 @@ function headline() {
 }
 
 function photo() {
-  const src = frontPhoto();
-  const [file = '', note = ''] = hero.photo.sides[0]?.caption ?? [];
+  const src = backPhoto();
+  const [file = '', note = ''] = hero.photo.sides[1]?.caption ?? [];
   return el('div', { display: 'flex', position: 'relative', width: 290, transform: 'rotate(3deg)' }, [
     el(
       'div',
