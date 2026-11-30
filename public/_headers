@@ -1,0 +1,14 @@
+# Response headers for the Cloudflare Worker's static assets (parsed by Cloudflare, not served).
+# HSTS is not set here: every .dev domain is on the browsers' HSTS preload list already.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  # Same origin, not 'none': Partytown (GA4) runs in a same-origin iframe.
+  Content-Security-Policy: frame-ancestors 'self'
+  X-Frame-Options: SAMEORIGIN
+
+# Astro fingerprints everything in /_astro/ (the hash changes with the content), so it can be cached for good.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

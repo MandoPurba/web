@@ -1,0 +1,25 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/sections/Header.astro';
+import Footer from '@/components/sections/Footer.astro';
+import Button from '@/components/ui/Button.astro';
+
+const title = 'Page not found';
+const description = 'This page does not exist or has moved.';
+---
+
+<BaseLayout title={title} description={description} noindex>
+  <Header slot="header" />
+  <div class="mx-auto max-w-300 px-[clamp(1rem,4vw,3rem)] py-24">
+    <p class="mb-4 font-mono font-medium uppercase">Error 404</p>
+    <h1 class="mb-6 border-b-(length:--border-width) border-border pb-5 text-[clamp(2.75rem,6vw,5rem)] leading-[0.95] font-bold tracking-[-0.04em]">
+      {title}
+    </h1>
+    <p class="mb-10 max-w-xl text-lg">{description}</p>
+    <div class="flex flex-wrap gap-4">
+      <Button href="/">Back to home</Button>
+      <Button href="/writing" variant="outline">Writing</Button>
+    </div>
+  </div>
+  <Footer slot="footer" />
+</BaseLayout>

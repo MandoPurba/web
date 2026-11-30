@@ -59,7 +59,9 @@ uv run --with-requirements .cache/llama.cpp/requirements/requirements-convert_hf
    `space/README.md` to it. In its settings add
    - variables `LLAMA_ARG_HF_REPO=<user>/rp-01-gguf`, `LLAMA_ARG_HF_FILE=rp-01-q8_0.gguf`
    - secret `LLAMA_API_KEY=<long random string>`
-4. Netlify (site settings → environment variables):
+4. Hosting environment variables. The site moved from Netlify to a Cloudflare Worker that serves
+   static files only, so `netlify/functions/assistant.mts` must be ported to that Worker first;
+   then set these on it (`ASSISTANT_*` as Worker secrets, `PUBLIC_ASSISTANT_AI` as a build variable):
    - `ASSISTANT_URL=https://<user>-rp-01.hf.space`
    - `ASSISTANT_API_KEY=<the same random string>`
    - `PUBLIC_ASSISTANT_AI=on` (build-time: turns the model on in the console; off = scripted only)
