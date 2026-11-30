@@ -3,11 +3,17 @@
 {
   "name": "my-portofolio-web",
   "compatibility_date": "2026-06-01",
-  // Needs the romando.dev zone in this Cloudflare account; deploy creates the DNS record.
-  "routes": [{ "pattern": "romando.dev", "custom_domain": true }],
+  // Needs the romando.dev zone in this Cloudflare account; deploy creates the DNS records.
+  // www only gets a record + certificate here: a Redirect Rule in the dashboard sends it to romando.dev.
+  "routes": [
+    { "pattern": "romando.dev", "custom_domain": true },
+    { "pattern": "www.romando.dev", "custom_domain": true }
+  ],
   "assets": {
     "directory": "./dist",
     // Matches `trailingSlash: 'never'` in astro.config.mjs: /work/x serves work/x/index.html.
-    "html_handling": "drop-trailing-slash"
+    "html_handling": "drop-trailing-slash",
+    // Unknown paths get src/pages/404.astro with a 404 status.
+    "not_found_handling": "404-page"
   }
 }
