@@ -27,3 +27,6 @@ pnpm-debug.log*
 training/out/
 training/.cache/
 training/.venv/
+
+# wrangler local state (wrangler dev)
+.wrangler/
