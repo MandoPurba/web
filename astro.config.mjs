@@ -28,8 +28,8 @@ export default defineConfig({
     react(),
     mdx(),
     sitemap(),
-    // GA4 runs in a worker; `forward` lets the consent grant reach gtag inside it.
-    ...(analytics ? [partytown({ config: { forward: ['dataLayer.push'] } })] : []),
+    // GA4 runs in a worker; forwarding `gtag` lets the banner's consent grant reach it there.
+    ...(analytics ? [partytown({ config: { forward: ['gtag'] } })] : []),
   ],
   vite: {
     plugins: [tailwindcss()],
