@@ -55,6 +55,10 @@
   --border-width-sm: 2px;
   --shadow-offset: 6px;
   --shadow-offset-sm: 3px;
+
+  /* Drawn from the tokens above at build time (src/pages/cursors/[name].svg.ts). */
+  --cursor-default: url("/cursors/default.svg") 3 3, auto;
+  --cursor-pointer: url("/cursors/pointer.svg") 11 2, pointer;
 }
 
 @theme inline {
@@ -126,6 +130,28 @@
   :focus-visible {
     outline: var(--border-width-sm) solid var(--ring);
     outline-offset: 2px;
+  }
+
+  /* Mouse and trackpad only. Text fields keep the I-beam. */
+  @media (pointer: fine) {
+    html {
+      cursor: var(--cursor-default);
+    }
+
+    a[href],
+    button:not(:disabled),
+    summary,
+    label[for],
+    select,
+    [role="button"] {
+      cursor: var(--cursor-pointer);
+    }
+
+    input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"]),
+    textarea,
+    [contenteditable] {
+      cursor: text;
+    }
   }
 }
 
