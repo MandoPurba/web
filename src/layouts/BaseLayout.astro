@@ -32,6 +32,8 @@ const { lang = site.locale, jsonLd, ...seo } = Astro.props;
     <meta name="theme-color" content={site.themeColor} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
+    <!-- Google Search wants a favicon that is a multiple of 48px; the .ico only has 16 and 32. -->
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href={spaceGroteskWoff2} as="font" type="font/woff2" crossorigin />
     <SEO {...seo} lang={lang} />
