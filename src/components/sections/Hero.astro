@@ -51,11 +51,12 @@ const marks = {
         </p>
         <div data-m="rise" class="flex flex-wrap items-center gap-4 max-sm:items-start">
           <!-- Phones: the note hangs under the primary CTA, pointing up at it, even when the buttons stack.
-               Wider: the wrapper dissolves and the note sits after both buttons, pointing back. -->
+               Wider: the wrapper dissolves and the note sits after both buttons, pointing back.
+               The up arrow is the same ← turned 90°: Caveat has its own ↑ glyph but no ←, so a real ↑ looks different. -->
           <div class="relative max-sm:mb-10 sm:contents">
             <Button href={hero.primaryCta.href} data-hint={hero.primaryCta.hint}>{hero.primaryCta.label}</Button>
             <span aria-hidden="true" class="font-hand text-[1.625rem] leading-none whitespace-nowrap max-sm:absolute max-sm:top-full max-sm:left-6 max-sm:mt-3 sm:order-last">
-              <span class="inline-block -rotate-4"><span class="sm:hidden">↑</span><span class="max-sm:hidden">←</span> {hero.note}</span>
+              <span class="inline-block -rotate-4"><span class="inline-block max-sm:rotate-90">←</span> {hero.note}</span>
             </span>
           </div>
           <Button href={hero.secondaryCta.href} data-hint={hero.secondaryCta.hint} variant="secondary">{hero.secondaryCta.label}</Button>
