@@ -34,7 +34,7 @@ export const site = {
   // Entries left as null are omitted from `sameAs` and from the links in the UI.
   social: {
     github: 'https://github.com/MandoPurba',
-    linkedin: 'https://www.linkedin.com/in/romandopurba/',
+    linkedin: 'https://www.linkedin.com/in/romando-purba/',
     medium: hasMedium ? `https://medium.com/@${mediumUsername}` : null,
   },
   /** Set username to 'TODO' or '' to disable the Medium feed. */
