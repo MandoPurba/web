@@ -13,7 +13,7 @@ export const site = {
   /** My actual job title at `worksFor`: experience, case-study role, JSON-LD `jobTitle`. */
   jobTitle: 'Backend Developer',
   description:
-    'Romando Purba is a software engineer building Go and NestJS services on PostgreSQL for a national university platform serving 800K+ students.',
+    'Romando Purba is a software engineer who builds and maintains Go and NestJS services on PostgreSQL at Universitas Terbuka, whose platform serves 800K+ students.',
   location: {
     locality: 'Pamulang, South Tangerang',
     region: 'Banten',
@@ -59,7 +59,7 @@ export const site = {
    */
   image: null as string | null,
   /** Bump when site content changes (no git history to read from). Shown as "Last updated". */
-  updatedAt: '2026-10-20',
+  updatedAt: '2026-12-01',
   /** 1200×630, same look as the hero. */
   defaultOgImage: '/og-default.png',
   // Mirrors --background in global.css; <meta name="theme-color"> can't read CSS variables.
