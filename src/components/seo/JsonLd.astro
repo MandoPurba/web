@@ -94,7 +94,8 @@ const profilePage: ProfilePage = {
   name: `${site.name} — ${site.role}`,
   isPartOf: { '@id': websiteId },
   mainEntity: { '@id': personId },
-  dateModified: site.updatedAt,
+  // Google's ProfilePage rejects a bare date: it wants a time and a timezone (midnight in Pamulang, UTC+7).
+  dateModified: `${site.updatedAt}T00:00:00+07:00`,
 };
 
 const graph: Graph = {
