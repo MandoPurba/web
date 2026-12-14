@@ -1,11 +1,12 @@
 ---
 import { site } from '@/config/site';
+import { contactChapter } from '@/data/testimonials';
 
 const links = [
   { label: 'Work', href: '/#work', chapter: '02' },
   { label: 'Experience', href: '/#experience', chapter: '05' },
 ];
-const contact = { label: 'Contact', mobileLabel: 'Say hi', href: '/#contact', chapter: '07' };
+const contact = { label: 'Contact', mobileLabel: 'Say hi', href: '/#contact', chapter: String(contactChapter).padStart(2, '0') };
 const cell = 'border-l-(length:--border-width) border-border';
 ---
 

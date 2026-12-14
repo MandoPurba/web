@@ -1,5 +1,6 @@
 ---
 import { site, socialLinks } from '@/config/site';
+import { contactChapter } from '@/data/testimonials';
 
 const rows = [
   { label: 'Email', url: `mailto:${site.email}`, text: site.email },
@@ -13,12 +14,12 @@ const ink = 'border-primary-foreground';
 <section
   id="contact"
   aria-labelledby="contact-title"
-  data-chapter="7"
+  data-chapter={contactChapter}
   class="scroll-mt-24 border-t-(length:--border-width) border-border bg-primary px-[clamp(1rem,4vw,3rem)] py-28 text-primary-foreground"
 >
   <div class="mx-auto flex max-w-300 flex-col gap-12">
     <div class="flex flex-col gap-4">
-      <span data-type class="self-start font-mono text-sm font-bold tracking-[0.06em] uppercase">07 / Say hi</span>
+      <span data-type class="self-start font-mono text-sm font-bold tracking-[0.06em] uppercase">{String(contactChapter).padStart(2, '0')} / Say hi</span>
       <h2 id="contact-title" class="text-[clamp(3.5rem,10vw,9.5rem)] leading-[0.9] font-bold tracking-tighter">
         <span data-wipe class="relative inline-block"><span data-wipe-text>Say hi.</span></span>
       </h2>

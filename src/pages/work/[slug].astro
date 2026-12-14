@@ -41,8 +41,10 @@ const work: CreativeWork | SoftwareSourceCode = {
   '@type': data.repo ? 'SoftwareSourceCode' : 'CreativeWork',
   '@id': `${pageUrl}#work`,
   name: data.title,
+  headline: data.title,
   description: data.summary,
   url: pageUrl,
+  image: new URL(`/work/${project.id}/og.png`, siteUrl).href,
   author: personRef,
   dateModified: data.updatedAt.toISOString().slice(0, 10),
   inLanguage: 'en',
@@ -73,6 +75,7 @@ const linkClass = 'underline decoration-(length:--border-width-sm) underline-off
   description={data.summary}
   image={`/work/${project.id}/og.png`}
   type="article"
+  modifiedTime={updated}
   jsonLd={[work, breadcrumbs]}
 >
   <link slot="head" rel="alternate" type="text/markdown" href={`/work/${project.id}.md`} title={`${data.title} (Markdown)`} />
