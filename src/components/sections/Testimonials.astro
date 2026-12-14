@@ -1,0 +1,51 @@
+---
+import Section from '@/components/ui/Section.astro';
+import { testimonials, testimonialsChapter } from '@/data/testimonials';
+import { toneClasses } from '@/lib/tones';
+
+const tones = [toneClasses.card, toneClasses.primary, toneClasses.accent] as const;
+---
+
+{
+  testimonials.length > 0 && (
+    <Section id="testimonials" chapter={testimonialsChapter} label="Kind words" aside="// quoted with permission" tone="muted">
+      <Fragment slot="heading">In their words.</Fragment>
+      <ul data-stagger class="grid gap-8 md:grid-cols-2">
+        {testimonials.map((item, i) => (
+          <li>
+            <figure
+              class:list={[
+                'flex h-full flex-col gap-6 border-(length:--border-width) border-border p-6 shadow-brutal md:p-8',
+                tones[i % tones.length],
+              ]}
+            >
+              <blockquote class="text-[clamp(1.125rem,1.6vw,1.375rem)] leading-normal">
+                <p>“{item.quote}”</p>
+              </blockquote>
+              <figcaption class="mt-auto flex flex-col gap-1 border-t-(length:--border-width-sm) border-border pt-4">
+                <span class="font-bold">{item.name}</span>
+                <span class="text-sm">{item.role}</span>
+                <span class="font-mono text-xs font-bold tracking-[0.06em] uppercase">
+                  {item.relation}
+                  {item.source && (
+                    <>
+                      {' · '}
+                      <a
+                        href={item.source}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="underline decoration-(length:--border-width-sm) underline-offset-4 focus-visible:outline-(length:--border-width-sm) focus-visible:outline-ring"
+                      >
+                        Source ↗
+                      </a>
+                    </>
+                  )}
+                </span>
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )
+}
