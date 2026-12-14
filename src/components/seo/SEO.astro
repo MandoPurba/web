@@ -8,6 +8,7 @@ interface Props {
   image?: string;
   type?: 'website' | 'article';
   publishedTime?: string;
+  modifiedTime?: string;
   noindex?: boolean;
   canonical?: string;
   lang?: string;
@@ -19,6 +20,7 @@ const {
   image = site.defaultOgImage,
   type = 'website',
   publishedTime,
+  modifiedTime,
   noindex = false,
   canonical,
   lang = site.locale,
@@ -34,7 +36,8 @@ const robots = noindex || !isIndexable(siteUrl) ? 'noindex,nofollow' : 'index,fo
 
 <title>{fullTitle}</title>
 <meta name="description" content={description} />
-<link rel="canonical" href={canonicalUrl} />
+{/* A noindex page has nothing to canonicalise (e.g. /404 would point at a URL that doesn't exist). */}
+{!noindex && <link rel="canonical" href={canonicalUrl} />}
 <meta name="robots" content={robots} />
 
 <meta property="og:title" content={fullTitle} />
@@ -48,6 +51,9 @@ const robots = noindex || !isIndexable(siteUrl) ? 'noindex,nofollow' : 'index,fo
 <meta property="og:locale" content={ogLocale(lang)} />
 {type === 'article' && publishedTime && (
   <meta property="article:published_time" content={publishedTime} />
+)}
+{type === 'article' && modifiedTime && (
+  <meta property="article:modified_time" content={modifiedTime} />
 )}
 
 <meta name="twitter:card" content="summary_large_image" />
